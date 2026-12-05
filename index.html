@@ -3,2375 +3,1179 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BONJOUR — Pali Hill, Bandra | 3D Heritage Café</title>
+  <title>BONJOUR BANDRA | Artisan Desserts, Specialty Coffee & Fine Dining</title>
+  <meta name="description" content="Bonjour Bandra: artisan French desserts, specialty coffee and fine dining at Pali Hill Road, Bandra West, Mumbai." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --cream: #F8F5EE;
-      --cream-dim: rgba(248, 245, 238, 0.85);
-      --charcoal: #1C1917;
-      --gold: #D4AF37;
-      --glass-bg: rgba(28, 24, 21, 0.54);
-      --glass-border: rgba(248, 245, 238, 0.22);
-      --serif: 'Cormorant Garamond', Georgia, serif;
-      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --cream: #FAF6F0;
+      --sand: #F1E9DD;
+      --espresso: #1A110B;
+      --cocoa: #261911;
+      --gold: #C59B5F;
+      --gold-dark: #A9803F;
+      --ink: #1E140E;
+      --muted: #6B5A4E;
+      --light: #F8F3EC;
+      --light-muted: #C9BBAE;
+      --line: rgba(30, 20, 14, 0.12);
+      --line-dark: rgba(248, 243, 236, 0.14);
+      --shadow: 0 18px 45px rgba(26, 17, 11, 0.08);
+      --shadow-lg: 0 24px 60px rgba(10, 6, 3, 0.4);
+      --radius: 12px;
+      --ease: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: #2A211B;
-      font-family: var(--sans);
-      color: var(--cream);
-      user-select: none;
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      line-height: 1.65;
+      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
+    h1, h2, h3, h4 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 600;
+      line-height: 1.15;
+    }
+    a { color: inherit; text-decoration: none; transition: var(--ease); }
+    button, input, select, textarea { font-family: inherit; }
+    img { max-width: 100%; display: block; }
 
-    #canvas-container {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      cursor: grab;
-    }
-    #canvas-container.grabbing { cursor: grabbing; }
-    #canvas-container.pointer { cursor: pointer; }
+    .container { width: 100%; max-width: 1220px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 100px 0; }
 
-    /* Loading Overlay */
-    #loading-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: radial-gradient(circle at center, #3A2C22 0%, #1C1612 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s;
-    }
-    #loading-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-    .loader-brand {
-      font-family: var(--serif);
-      font-size: clamp(2.2rem, 5vw, 3.6rem);
-      letter-spacing: 0.28em;
-      color: var(--cream);
-      font-weight: 500;
-      margin-bottom: 0.5rem;
-    }
-    .loader-sub {
-      font-size: 0.72rem;
-      letter-spacing: 0.25em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 2rem;
-    }
-    .loader-bar {
-      width: 180px;
-      height: 1px;
-      background: rgba(248, 245, 238, 0.2);
-      overflow: hidden;
-      position: relative;
-    }
-    .loader-progress {
-      position: absolute; left: 0; top: 0; height: 100%; width: 40%;
-      background: var(--gold);
-      animation: loadPulse 1.3s ease-in-out infinite;
-    }
-    @keyframes loadPulse { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
-
-    /* Top Glassmorphic Navigation Bar */
-    .top-nav {
-      position: fixed;
-      top: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 20;
-      width: min(94vw, 1140px);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 20px;
-      background: var(--glass-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--glass-border);
-      border-radius: 999px;
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.24);
-    }
-
-    .nav-brand {
-      font-family: var(--serif);
-      font-size: 1.35rem;
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.75rem;
       font-weight: 600;
       letter-spacing: 0.22em;
-      color: var(--cream);
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: clamp(2.2rem, 4vw, 3.3rem);
+      margin-bottom: 16px;
+      letter-spacing: -0.01em;
+    }
+    .section-sub { font-size: 1.05rem; color: var(--muted); max-width: 640px; }
+    .center { text-align: center; }
+    .center .section-sub { margin: 0 auto; }
+    .header-block { margin-bottom: 52px; }
+    .header-block.center { max-width: 720px; margin-left: auto; margin-right: auto; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 28px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: var(--ease);
+    }
+    .btn-gold { background: var(--gold); color: var(--espresso); font-weight: 600; }
+    .btn-gold:hover { background: var(--gold-dark); transform: translateY(-1px); }
+    .btn-dark { background: var(--espresso); color: var(--light); }
+    .btn-dark:hover { background: #322116; transform: translateY(-1px); }
+    .btn-outline { background: transparent; border-color: var(--ink); color: var(--ink); }
+    .btn-outline:hover { background: var(--espresso); color: var(--light); }
+    .btn-block { width: 100%; }
+
+    /* Navbar */
+    header {
+      position: fixed;
+      top: 0; left: 0; width: 100%;
+      z-index: 1000;
+      padding: 20px 0;
+      transition: var(--ease);
+      background: linear-gradient(to bottom, rgba(26, 17, 11, 0.9), rgba(26, 17, 11, 0));
+    }
+    header.scrolled {
+      background: rgba(26, 17, 11, 0.97);
+      backdrop-filter: blur(12px);
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line-dark);
+    }
+    .nav-wrap { display: flex; align-items: center; justify-content: space-between; position: relative; }
+    .brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--light);
+    }
+    .brand span { color: var(--gold); }
+    .nav-links { display: flex; align-items: center; gap: 30px; list-style: none; }
+    .nav-links a { font-size: 0.88rem; letter-spacing: 0.06em; color: var(--light-muted); }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-cta {
+      padding: 10px 20px;
+      background: var(--gold);
+      color: var(--espresso) !important;
+      font-weight: 600;
+      border-radius: 6px;
+    }
+    .nav-cta:hover { background: var(--gold-dark) !important; }
+    .menu-toggle {
+      display: none;
       background: none;
       border: none;
+      color: var(--light);
+      font-size: 1.7rem;
       cursor: pointer;
-      padding: 4px 6px;
-      white-space: nowrap;
     }
-    .nav-brand span { color: var(--gold); }
 
-    .nav-links { display: flex; align-items: center; gap: 20px; }
-    .nav-link {
-      background: none; border: none; color: var(--cream-dim);
-      font-size: 0.72rem; font-weight: 500; letter-spacing: 0.16em;
-      text-transform: uppercase; cursor: pointer; transition: color 0.25s ease;
-      padding: 6px 2px; white-space: nowrap;
+    /* Hero */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 150px 0 90px;
+      background:
+        radial-gradient(ellipse at top, rgba(197, 155, 95, 0.18), transparent 60%),
+        linear-gradient(180deg, #2A1B12 0%, var(--espresso) 100%);
+      color: var(--light);
+      text-align: center;
     }
-    .nav-link:hover { color: var(--gold); }
+    .hero-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border: 1px solid rgba(197, 155, 95, 0.45);
+      border-radius: 50px;
+      font-size: 0.72rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 22px;
+    }
+    .hero h1 {
+      font-size: clamp(2.7rem, 5.5vw, 4.6rem);
+      font-weight: 500;
+      color: #FFFFFF;
+      margin-bottom: 20px;
+    }
+    .hero-lead {
+      font-size: 1.1rem;
+      color: var(--light-muted);
+      max-width: 620px;
+      margin: 0 auto 52px;
+    }
 
-    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    /* Booking card */
+    .booking-card {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: rgba(38, 25, 17, 0.94);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(197, 155, 95, 0.3);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow-lg);
+      text-align: left;
+    }
+    .booking-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--line-dark);
+    }
+    .booking-head h2 { font-size: 1.5rem; color: var(--light); }
+    .booking-head span { font-size: 0.75rem; color: var(--gold); letter-spacing: 0.12em; text-transform: uppercase; }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--light-muted);
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px;
+      color: #FFFFFF;
+      font-size: 0.92rem;
+      outline: none;
+      transition: var(--ease);
+    }
+    .field select option { background: var(--espresso); color: #FFFFFF; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--gold); }
+    .field input::placeholder { color: rgba(255, 255, 255, 0.4); }
+    .booking-foot { margin-top: 20px; display: flex; justify-content: flex-end; }
+    .form-error {
+      color: #E8A598;
+      font-size: 0.85rem;
+      margin-top: 12px;
+      min-height: 1.2em;
+    }
 
-    .time-toggle {
-      display: inline-flex; align-items: center; gap: 4px; padding: 3px;
-      background: rgba(248, 245, 238, 0.1);
-      border: 1px solid rgba(248, 245, 238, 0.2);
-      border-radius: 999px; cursor: pointer;
+    /* Menu */
+    .menu-tabs {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 44px;
     }
-    .time-pill-opt {
-      padding: 5px 11px; border-radius: 999px; font-size: 0.7rem; font-weight: 500;
-      letter-spacing: 0.08em; text-transform: uppercase; color: var(--cream-dim);
-      transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 5px;
+    .tab-btn {
+      padding: 11px 24px;
+      border-radius: 50px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--ease);
     }
-    .time-pill-opt.active { background: var(--gold); color: var(--charcoal); font-weight: 600; }
+    .tab-btn:hover { border-color: var(--espresso); color: var(--ink); }
+    .tab-btn.active { background: var(--espresso); color: var(--light); border-color: var(--espresso); }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 26px;
+      margin-bottom: 48px;
+    }
+    .menu-card {
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 26px;
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      box-shadow: var(--shadow);
+      transition: var(--ease);
+    }
+    .menu-card:hover { transform: translateY(-4px); border-color: rgba(197, 155, 95, 0.5); }
+    .menu-thumb {
+      width: 84px;
+      height: 84px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--espresso), #4A3224);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      font-weight: 600;
+    }
+    .menu-body { flex: 1; }
+    .menu-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+    .menu-top h3 { font-size: 1.4rem; }
+    .menu-price { font-weight: 600; color: var(--gold-dark); white-space: nowrap; }
+    .menu-body p { font-size: 0.92rem; color: var(--muted); }
 
-    .btn-reserve {
-      background: var(--cream); color: var(--charcoal); border: none;
-      border-radius: 999px; padding: 8px 16px; font-size: 0.72rem; font-weight: 600;
-      letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer;
-      transition: transform 0.2s ease, background 0.25s ease; white-space: nowrap;
+    /* Experience */
+    .experience { background: var(--espresso); color: var(--light); }
+    .experience-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
     }
-    .btn-reserve:hover { background: var(--gold); transform: translateY(-1px); }
+    .experience .section-title { color: #FFFFFF; }
+    .experience .section-sub { color: var(--light-muted); }
+    .hours-box {
+      margin: 32px 0;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--line-dark);
+      border-radius: var(--radius);
+      padding: 26px;
+    }
+    .hours-box h3 { font-size: 1.5rem; color: var(--gold); margin-bottom: 14px; }
+    .hours-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line-dark);
+    }
+    .hours-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .hours-row strong { font-weight: 500; color: var(--light); }
+    .hours-row span { color: var(--gold); font-variant-numeric: tabular-nums; font-weight: 500; }
+    .callout {
+      background: linear-gradient(135deg, #3A2619, #22150C);
+      border: 1px solid rgba(197, 155, 95, 0.3);
+      border-radius: var(--radius);
+      padding: 36px;
+      box-shadow: var(--shadow-lg);
+    }
+    .callout small {
+      display: block;
+      color: var(--gold);
+      letter-spacing: 0.2em;
+      font-size: 0.72rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .callout p { color: var(--light-muted); margin-bottom: 22px; }
+    .callout h3 { font-size: 1.9rem; color: #FFFFFF; margin-bottom: 14px; }
 
-    /* Hero Editorial Typography */
-    .hero-overlay {
-      position: fixed;
-      left: clamp(24px, 5vw, 68px);
-      bottom: clamp(42px, 8vh, 88px);
-      z-index: 15;
-      max-width: 460px;
-      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: auto;
+    /* Amenities */
+    .amenities { background: var(--sand); }
+    .amenities-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
     }
-    .hero-overlay.hidden { opacity: 0; transform: translateY(18px); pointer-events: none; }
-    .hero-eyebrow {
-      font-size: 0.72rem; letter-spacing: 0.26em; text-transform: uppercase;
-      color: var(--gold); margin-bottom: 10px; font-weight: 600;
-      text-shadow: 0 2px 10px rgba(0,0,0,0.45);
+    .amenity {
+      background: #FFFFFF;
+      padding: 32px 26px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      transition: var(--ease);
     }
-    .hero-title {
-      font-family: var(--serif);
-      font-size: clamp(3rem, 6vw, 4.7rem);
-      font-weight: 500; line-height: 0.96; color: var(--cream);
-      margin-bottom: 14px; text-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+    .amenity:hover { transform: translateY(-4px); }
+    .amenity-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(197, 155, 95, 0.16);
+      color: var(--gold-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
     }
-    .hero-title em { font-style: italic; color: #F7E5BE; }
-    .hero-desc {
-      font-size: 0.92rem; line-height: 1.6; color: rgba(248, 245, 238, 0.94);
-      margin-bottom: 24px; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55); max-width: 400px;
-    }
-    .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
-    .btn-primary-gold {
-      background: var(--gold); color: var(--charcoal); border: none; border-radius: 999px;
-      padding: 13px 26px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.14em;
-      text-transform: uppercase; cursor: pointer; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
-      transition: transform 0.25s ease, background 0.25s ease;
-    }
-    .btn-primary-gold:hover { background: #E5C14B; transform: translateY(-2px); }
-    .btn-glass {
-      background: var(--glass-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      color: var(--cream); border: 1px solid rgba(248, 245, 238, 0.34); border-radius: 999px;
-      padding: 13px 22px; font-size: 0.78rem; font-weight: 500; letter-spacing: 0.12em;
-      text-transform: uppercase; cursor: pointer; transition: background 0.25s ease, border-color 0.25s ease;
-    }
-    .btn-glass:hover { background: rgba(248, 245, 238, 0.18); border-color: var(--gold); }
+    .amenity h3 { font-size: 1.45rem; margin-bottom: 10px; }
+    .amenity p { font-size: 0.92rem; color: var(--muted); }
 
-    /* 3D Hotspot Pins */
-    #hotspots-layer, #char-labels-layer {
+    /* Stories & gallery */
+    .stories-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 54px;
+      align-items: center;
+    }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .gallery-tile {
+      height: 200px;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: flex-end;
+      padding: 18px;
+      color: var(--light);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      font-style: italic;
+      background: linear-gradient(160deg, #3A2619, var(--espresso));
+      transition: var(--ease);
+    }
+    .gallery-tile:nth-child(2) { background: linear-gradient(160deg, #6B4A33, #2A1B12); }
+    .gallery-tile:nth-child(3) { background: linear-gradient(160deg, #C59B5F, #5C3F28); }
+    .gallery-tile:nth-child(4) { background: linear-gradient(160deg, #F1E9DD, #B99A74); color: var(--espresso); }
+    .gallery-tile.wide { grid-column: span 2; height: 150px; }
+    .gallery-tile:hover { transform: scale(1.015); }
+    .quote-box {
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin: 28px 0;
+      box-shadow: var(--shadow);
+    }
+    .quote-box p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.4rem;
+      font-style: italic;
+      margin-bottom: 12px;
+    }
+    .quote-author { font-size: 0.85rem; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; }
+
+    /* Location & contact */
+    .location { background: var(--sand); }
+    .location-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+    }
+    .card {
+      background: #FFFFFF;
+      padding: 38px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+    .address {
+      margin: 24px 0;
+      padding: 20px;
+      background: var(--cream);
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      font-size: 0.98rem;
+    }
+    .open-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      background: rgba(197, 155, 95, 0.18);
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .open-dot { width: 8px; height: 8px; border-radius: 50%; background: #2E7D32; }
+    .contact-links { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
+    .contact-links a { font-weight: 500; color: var(--ink); }
+    .contact-links a:hover { color: var(--gold-dark); }
+    .form-stack { display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }
+    .form-stack .field label { color: var(--muted); }
+    .form-stack .field input,
+    .form-stack .field textarea {
+      background: var(--cream);
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+    .form-stack .field input:focus,
+    .form-stack .field textarea:focus { background: #FFFFFF; border-color: var(--gold); }
+    .form-stack .field textarea { min-height: 110px; resize: vertical; }
+
+    /* Reservation */
+    .reservation { background: linear-gradient(180deg, var(--espresso), #140C07); color: var(--light); }
+    .reservation-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 54px;
+      align-items: center;
+    }
+    .reservation .section-title { color: #FFFFFF; }
+    .reservation .section-sub { color: var(--light-muted); }
+    .policy {
+      display: inline-block;
+      margin-top: 18px;
+      padding: 10px 18px;
+      background: rgba(197, 155, 95, 0.14);
+      border: 1px solid rgba(197, 155, 95, 0.35);
+      border-radius: 6px;
+      color: var(--gold);
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .large-group {
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line-dark);
+      color: var(--light-muted);
+    }
+    .large-group small {
+      display: block;
+      color: var(--gold);
+      letter-spacing: 0.18em;
+      font-size: 0.72rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .res-card {
+      background: #FFFFFF;
+      color: var(--ink);
+      padding: 40px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+    }
+    .res-card h3 { font-size: 1.9rem; margin-bottom: 20px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .res-card .field label { color: var(--muted); }
+    .res-card .field input,
+    .res-card .field select {
+      background: var(--cream);
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+    .res-card .field input:focus,
+    .res-card .field select:focus { background: #FFFFFF; border-color: var(--gold); }
+    .res-card .btn { margin-top: 8px; }
+    .confirm-box {
+      display: none;
+      margin-top: 22px;
+      padding: 18px;
+      background: var(--cream);
+      border-left: 4px solid var(--gold);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+    .confirm-box.show { display: block; }
+    .confirm-box strong { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; display: block; margin-bottom: 6px; }
+
+    /* Footer */
+    footer {
+      background: #120B07;
+      color: var(--light-muted);
+      padding: 48px 0;
+      border-top: 1px solid var(--line-dark);
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+    .footer-legal { display: flex; gap: 24px; font-size: 0.88rem; }
+    .footer-legal button {
+      background: none;
+      border: none;
+      color: var(--light-muted);
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    .footer-legal button:hover { color: var(--gold); }
+
+    /* Modal & toast */
+    .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 12;
-      pointer-events: none;
+      background: rgba(15, 9, 5, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 2000;
     }
-    .hotspot-pin {
-      position: absolute; transform: translate(-50%, -50%);
-      pointer-events: auto; cursor: pointer; transition: opacity 0.4s ease;
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--cream);
+      color: var(--ink);
+      width: 100%;
+      max-width: 680px;
+      max-height: 85vh;
+      overflow-y: auto;
+      border-radius: var(--radius);
+      padding: 36px;
+      position: relative;
+      box-shadow: var(--shadow-lg);
     }
-    .hotspot-pin.hidden { opacity: 0; pointer-events: none; }
-    .hotspot-dot {
-      width: 32px; height: 32px; border-radius: 50%;
-      background: rgba(28, 24, 21, 0.7); backdrop-filter: blur(8px);
-      border: 1.5px solid var(--gold); color: var(--gold);
-      display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
-      box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.55); animation: hotspotPulse 2.4s infinite;
-      transition: transform 0.25s ease, background 0.25s ease;
-    }
-    .hotspot-pin:hover .hotspot-dot { transform: scale(1.14); background: var(--gold); color: var(--charcoal); }
-    @keyframes hotspotPulse {
-      0% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.55); }
-      70% { box-shadow: 0 0 0 12px rgba(212, 175, 55, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); }
-    }
-    .hotspot-card {
-      position: absolute; left: 42px; top: 50%; transform: translateY(-50%) scale(0.95);
-      width: 245px; padding: 14px 16px;
-      background: rgba(24, 21, 19, 0.88); backdrop-filter: blur(14px);
-      border: 1px solid rgba(212, 175, 55, 0.4); border-radius: 14px;
-      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.4);
-      opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease;
-    }
-    .hotspot-pin:hover .hotspot-card { opacity: 1; transform: translateY(-50%) scale(1); pointer-events: auto; }
-    .hotspot-card-tag { font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
-    .hotspot-card-title { font-family: var(--serif); font-size: 1.15rem; font-weight: 600; color: var(--cream); margin-bottom: 5px; }
-    .hotspot-card-body { font-size: 0.76rem; line-height: 1.45; color: var(--cream-dim); }
-
-    /* Floating Character Name Badges (so Guests & Arjun are always easy to spot & click) */
-    .char-badge {
+    .modal-close {
       position: absolute;
-      transform: translate(-50%, -100%);
-      pointer-events: auto;
+      top: 14px;
+      right: 18px;
+      background: none;
+      border: none;
+      font-size: 1.8rem;
       cursor: pointer;
-      padding: 4px 11px;
-      background: rgba(28, 24, 21, 0.72);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(212, 175, 55, 0.5);
-      border-radius: 999px;
-      font-size: 0.68rem;
-      font-weight: 500;
-      letter-spacing: 0.06em;
-      color: var(--cream);
-      white-space: nowrap;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.28);
-      transition: transform 0.2s ease, background 0.2s ease, opacity 0.3s ease;
+      color: var(--muted);
     }
-    .char-badge:hover {
-      background: var(--gold);
-      color: var(--charcoal);
-      transform: translate(-50%, -108%) scale(1.06);
+    .modal-group { margin-top: 24px; }
+    .modal-group h4 {
+      font-size: 1.4rem;
+      color: var(--gold-dark);
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 6px;
+      margin-bottom: 10px;
     }
-    .char-badge.hidden { opacity: 0; pointer-events: none; }
+    .modal-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--line);
+    }
+    .modal-item small { display: block; color: var(--muted); font-size: 0.85rem; }
+    .modal-item b { color: var(--gold-dark); white-space: nowrap; }
+    .modal-box h2 { font-size: 2rem; margin-bottom: 8px; }
+    .modal-box p { color: var(--muted); margin-bottom: 14px; }
 
-    /* Bottom Control Bar */
-    .hud-bottom-bar {
-      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
-      z-index: 20; display: flex; align-items: center; gap: 8px; padding: 8px 12px;
-      background: var(--glass-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--glass-border); border-radius: 999px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
-      opacity: 0; pointer-events: none; transition: opacity 0.45s ease, transform 0.45s ease;
-      max-width: 94vw; overflow-x: auto;
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--espresso);
+      color: var(--light);
+      border: 1px solid var(--gold);
+      padding: 16px 22px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      z-index: 3000;
+      max-width: 380px;
+      transform: translateY(140%);
+      opacity: 0;
+      transition: var(--ease);
     }
-    .hud-bottom-bar.visible { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
-    .hud-btn {
-      background: rgba(248, 245, 238, 0.1); color: var(--cream);
-      border: 1px solid rgba(248, 245, 238, 0.16); border-radius: 999px;
-      padding: 8px 14px; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.07em;
-      text-transform: uppercase; cursor: pointer; white-space: nowrap;
-      transition: all 0.22s ease; display: inline-flex; align-items: center; gap: 6px;
-    }
-    .hud-btn:hover { background: rgba(248, 245, 238, 0.2); border-color: var(--gold); }
-    .hud-btn.gold { background: var(--gold); color: var(--charcoal); border-color: var(--gold); font-weight: 600; }
-    .hud-btn.gold:hover { background: #E6C34D; }
-    .order-badge {
-      background: var(--charcoal); color: var(--gold); font-size: 0.68rem; font-weight: 600;
-      padding: 1px 6px; border-radius: 999px; min-width: 18px; text-align: center;
-    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast strong { display: block; color: var(--gold); margin-bottom: 4px; }
 
-    /* Hint Pill */
-    .hint-pill {
-      position: fixed; top: 84px; left: 50%; transform: translateX(-50%);
-      z-index: 18; padding: 7px 16px;
-      background: rgba(24, 21, 19, 0.76); backdrop-filter: blur(10px);
-      border: 1px solid rgba(212, 175, 55, 0.3); border-radius: 999px;
-      font-size: 0.74rem; letter-spacing: 0.06em; color: var(--cream);
-      pointer-events: none; opacity: 0; transition: opacity 0.4s ease; white-space: nowrap;
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .experience-grid, .stories-grid, .location-grid, .reservation-grid { grid-template-columns: 1fr; }
+      .amenities-grid { grid-template-columns: repeat(2, 1fr); }
     }
-    .hint-pill.visible { opacity: 1; }
-
-    /* Audio Control */
-    .audio-btn {
-      position: fixed; bottom: 22px; right: 22px; z-index: 22;
-      display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px;
-      background: var(--glass-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--glass-border); border-radius: 999px;
-      color: var(--cream); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.1em;
-      text-transform: uppercase; cursor: pointer; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-      transition: all 0.25s ease;
-    }
-    .audio-btn:hover, .audio-btn.playing { border-color: var(--gold); }
-    .audio-btn.playing { color: var(--gold); }
-    .eq-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
-    .eq-bar { width: 2px; height: 4px; background: currentColor; border-radius: 1px; }
-    .audio-btn.playing .eq-bar:nth-child(1) { animation: eq 0.9s ease-in-out infinite alternate; }
-    .audio-btn.playing .eq-bar:nth-child(2) { animation: eq 0.6s ease-in-out 0.2s infinite alternate; }
-    .audio-btn.playing .eq-bar:nth-child(3) { animation: eq 1.1s ease-in-out 0.4s infinite alternate; }
-    @keyframes eq { 0% { height: 3px; } 100% { height: 12px; } }
-
-    /* Modals */
-    .modal-backdrop {
-      position: fixed; inset: 0; z-index: 40;
-      background: rgba(14, 11, 9, 0.58); backdrop-filter: blur(7px);
-      display: flex; align-items: center; justify-content: center; padding: 20px;
-      opacity: 0; visibility: hidden; transition: opacity 0.35s ease, visibility 0.35s;
-    }
-    .modal-backdrop.open { opacity: 1; visibility: visible; }
-
-    .menu-booklet {
-      width: min(94vw, 880px); max-height: 86vh; background: #F8F4EA; color: var(--charcoal);
-      border-radius: 14px; border: 8px solid #3C281E;
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(212, 175, 55, 0.45);
-      display: flex; flex-direction: column; overflow: hidden;
-      transform: translateY(16px) scale(0.97); transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .modal-backdrop.open .menu-booklet { transform: translateY(0) scale(1); }
-    .menu-header {
-      padding: 22px 28px 16px; border-bottom: 1px solid rgba(28, 25, 23, 0.12);
-      display: flex; align-items: center; justify-content: space-between;
-      background: linear-gradient(180deg, #FBF8F1 0%, #F4EFE3 100%);
-    }
-    .menu-header-title { font-family: var(--serif); font-size: 1.9rem; font-weight: 600; letter-spacing: 0.06em; color: var(--charcoal); }
-    .menu-header-sub { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: #8A6D2B; }
-    .close-btn {
-      width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(28, 25, 23, 0.2);
-      background: transparent; color: var(--charcoal); font-size: 1.15rem; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; transition: background 0.2s;
-    }
-    .close-btn:hover { background: rgba(28, 25, 23, 0.08); }
-
-    .menu-grid {
-      padding: 22px 28px; overflow-y: auto; display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px;
-    }
-    .menu-item-card {
-      padding: 16px; border-radius: 10px; background: rgba(255, 255, 255, 0.74);
-      border: 1px solid rgba(28, 25, 23, 0.09); display: flex; flex-direction: column;
-      justify-content: space-between; gap: 10px;
-    }
-    .menu-item-card:hover { border-color: #C79F32; box-shadow: 0 6px 18px rgba(28, 25, 23, 0.06); }
-    .menu-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-    .menu-item-cat { font-size: 0.64rem; letter-spacing: 0.16em; text-transform: uppercase; color: #8A6D2B; margin-bottom: 3px; }
-    .menu-item-name { font-family: var(--serif); font-size: 1.25rem; font-weight: 600; color: var(--charcoal); line-height: 1.2; }
-    .menu-item-price { font-family: var(--serif); font-size: 1.15rem; font-weight: 600; color: var(--charcoal); white-space: nowrap; }
-    .menu-item-notes { font-size: 0.8rem; line-height: 1.5; color: #57504B; }
-    .menu-item-custom { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
-    .custom-chip {
-      font-size: 0.68rem; padding: 3px 9px; border-radius: 999px;
-      border: 1px solid rgba(28,25,23,0.18); background: transparent; color: #57504B; cursor: pointer;
-    }
-    .custom-chip.active { background: #3C281E; color: #F8F5EE; border-color: #3C281E; }
-    .menu-item-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 4px; }
-    .add-order-btn {
-      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--charcoal);
-      background: transparent; color: var(--charcoal); font-size: 0.72rem; font-weight: 600;
-      letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; transition: all 0.2s ease;
-    }
-    .add-order-btn:hover { background: var(--charcoal); color: var(--cream); }
-    .qty-pill {
-      display: inline-flex; align-items: center; gap: 8px; background: #EFE9DA;
-      border-radius: 999px; padding: 4px 10px; font-size: 0.78rem; font-weight: 600;
-    }
-    .qty-btn { background: none; border: none; color: var(--charcoal); font-size: 1rem; cursor: pointer; padding: 0 4px; font-weight: 600; }
-
-    .menu-footer {
-      padding: 16px 28px; border-top: 1px solid rgba(28, 25, 23, 0.12); background: #F2ECE0;
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
-    }
-    .menu-total { font-family: var(--serif); font-size: 1.15rem; font-weight: 600; }
-
-    /* Waiter & Stranger Dialogue Card */
-    .waiter-dialogue {
-      position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%) translateY(16px);
-      z-index: 35; width: min(92vw, 500px);
-      background: rgba(24, 21, 19, 0.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 18px; padding: 20px 22px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
-      opacity: 0; pointer-events: none; transition: opacity 0.35s ease, transform 0.35s ease;
-    }
-    .waiter-dialogue.visible { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
-    .waiter-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-    .waiter-role { font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
-    .waiter-speech { font-family: var(--serif); font-size: 1.24rem; line-height: 1.45; color: var(--cream); margin-bottom: 14px; }
-    .waiter-order-list {
-      background: rgba(248, 245, 238, 0.08); border-radius: 10px; padding: 10px 12px;
-      margin-bottom: 14px; font-size: 0.8rem; color: var(--cream-dim); display: flex; flex-direction: column; gap: 6px;
-    }
-    .waiter-order-row { display: flex; justify-content: space-between; align-items: center; }
-    .waiter-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
-
-    /* Editorial / Reserve Modal */
-    .editorial-modal {
-      width: min(92vw, 560px); background: rgba(24, 21, 19, 0.94); backdrop-filter: blur(18px);
-      border: 1px solid rgba(212, 175, 55, 0.35); border-radius: 18px; padding: 28px;
-      color: var(--cream); box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6); position: relative;
-    }
-    .editorial-modal .close-btn { color: var(--cream); border-color: rgba(248, 245, 238, 0.25); position: absolute; top: 18px; right: 18px; }
-    .editorial-modal .close-btn:hover { background: rgba(248, 245, 238, 0.12); }
-    .editorial-eyebrow { font-size: 0.7rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
-    .editorial-title { font-family: var(--serif); font-size: 2rem; font-weight: 500; margin-bottom: 14px; line-height: 1.15; }
-    .editorial-body { font-size: 0.88rem; line-height: 1.7; color: var(--cream-dim); margin-bottom: 18px; }
-
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-    .form-field { display: flex; flex-direction: column; gap: 5px; }
-    .form-field.full { grid-column: 1 / -1; }
-    .form-field label { font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
-    .form-field input, .form-field select {
-      background: rgba(248, 245, 238, 0.08); border: 1px solid rgba(248, 245, 238, 0.2);
-      border-radius: 8px; padding: 10px 12px; color: var(--cream); font-family: var(--sans); font-size: 0.85rem; outline: none;
-    }
-    .form-field select option { background: #1C1917; color: #F8F5EE; }
-
-    @media (max-width: 820px) {
-      .nav-links { display: none; }
-      .top-nav { padding: 8px 14px; }
-      .btn-reserve { padding: 7px 12px; font-size: 0.68rem; }
-      .audio-btn { bottom: 74px; right: 16px; padding: 8px 12px; }
-    }
-    @media (max-width: 520px) {
-      .form-grid { grid-template-columns: 1fr; }
-      .time-pill-opt span.label-text { display: none; }
+    @media (max-width: 768px) {
+      .menu-toggle { display: block; }
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: -24px;
+        right: -24px;
+        background: var(--espresso);
+        flex-direction: column;
+        padding: 24px;
+        gap: 18px;
+        border-bottom: 1px solid var(--line-dark);
+      }
+      .nav-links.active { display: flex; }
+      .quick-grid, .menu-grid, .two-col { grid-template-columns: 1fr; }
+      .amenities-grid { grid-template-columns: 1fr; }
+      .menu-card { flex-direction: column; align-items: flex-start; }
+      .menu-thumb { width: 100%; height: 120px; }
+      .gallery { grid-template-columns: 1fr; }
+      .gallery-tile.wide { grid-column: auto; }
+      .card, .res-card, .callout { padding: 26px; }
     }
   </style>
 </head>
 <body>
-  <div id="loading-screen">
-    <div class="loader-brand">BONJOUR</div>
-    <div class="loader-sub">Pali Hill • Bandra • Mumbai</div>
-    <div class="loader-bar"><div class="loader-progress"></div></div>
-  </div>
 
-  <div id="canvas-container"></div>
-
-  <nav class="top-nav" aria-label="Primary Navigation">
-    <button class="nav-brand" id="nav-home">BON<span>JOUR</span></button>
-    <div class="nav-links">
-      <button class="nav-link" id="nav-cafe">THE CAFE</button>
-      <button class="nav-link" id="nav-menu">MENU</button>
-      <button class="nav-link" id="nav-story">OUR STORY</button>
-      <button class="nav-link" id="nav-heritage">HERITAGE</button>
+  <!-- NAVIGATION -->
+  <header id="navbar">
+    <div class="container nav-wrap">
+      <a href="#top" class="brand">BONJOUR <span>BANDRA</span></a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
+      <nav>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#menu">Menu</a></li>
+          <li><a href="#experience">Experience</a></li>
+          <li><a href="#gallery">Gallery</a></li>
+          <li><a href="#location">Location</a></li>
+          <li><a href="#contact">Contact</a></li>
+          <li><a href="#reserve" class="nav-cta">Reserve Table</a></li>
+        </ul>
+      </nav>
     </div>
-    <div class="nav-actions">
-      <button class="time-toggle" id="time-toggle" title="Switch Golden Hour / Evening">
-        <span class="time-pill-opt active" id="opt-day">☀ <span class="label-text">Day</span></span>
-        <span class="time-pill-opt" id="opt-eve">☾ <span class="label-text">Evening</span></span>
-      </button>
-      <button class="btn-reserve" id="btn-reserve">Reserve a Table</button>
-    </div>
-  </nav>
+  </header>
 
-  <div class="hint-pill" id="hint-pill"></div>
-  <div id="hotspots-layer"></div>
-  <div id="char-labels-layer"></div>
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="container">
+      <div class="hero-content">
+        <span class="hero-badge">Pali Hill Road · Bandra West</span>
+        <h1>Artisan desserts. Specialty coffee. Fine dining.</h1>
+        <p class="hero-lead">Where every visit begins with the aroma of freshly baked viennoiserie and ends with a memory worth savoring.</p>
+      </div>
 
-  <section class="hero-overlay" id="hero-overlay">
-    <div class="hero-eyebrow">Pali Hill, Bandra • Est. 1928 Bungalow</div>
-    <h1 class="hero-title">Bonjour,<br /><em>Bandra</em></h1>
-    <p class="hero-desc">
-      A sunlit Portuguese-colonial sanctuary where Parisian viennoiserie meets South Indian filter coffee beneath swaying palms and cascading bougainvillea.
-    </p>
-    <div class="hero-ctas">
-      <button class="btn-primary-gold" id="btn-enter-cafe">Enter &amp; Take a Seat</button>
-      <button class="btn-glass" id="btn-explore-3d">Explore 3D</button>
+      <form class="booking-card" id="heroForm" novalidate>
+        <div class="booking-head">
+          <h2>Reserve Your Table</h2>
+          <span>Instant Availability</span>
+        </div>
+        <div class="quick-grid">
+          <div class="field">
+            <label for="quickDate">Date</label>
+            <input type="date" id="quickDate" required />
+          </div>
+          <div class="field">
+            <label for="quickTime">Time</label>
+            <select id="quickTime" required>
+              <option value="">Select time</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="quickGuests">Guests</label>
+            <select id="quickGuests" required>
+              <option value="">Select guests</option>
+              <option>1 Guest</option><option>2 Guests</option><option>3 Guests</option><option>4 Guests</option>
+              <option>5 Guests</option><option>6 Guests</option><option>7 Guests</option><option>8 Guests</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="quickName">Name</label>
+            <input type="text" id="quickName" placeholder="Your full name" required />
+          </div>
+          <div class="field">
+            <label for="quickPhone">Phone</label>
+            <input type="tel" id="quickPhone" placeholder="+91 98xxx xxxxx" required />
+          </div>
+          <div class="field" style="justify-content:flex-end;">
+            <button type="submit" class="btn btn-gold btn-block">Check Availability</button>
+          </div>
+        </div>
+        <div class="form-error" id="heroError"></div>
+      </form>
     </div>
   </section>
 
-  <div class="hud-bottom-bar" id="hud-bottom-bar">
-    <button class="hud-btn" id="hud-open-menu">📖 Open Menu <span class="order-badge" id="order-badge">0</span></button>
-    <button class="hud-btn gold" id="hud-call-waiter">🔔 Call Waiter</button>
-    <button class="hud-btn" id="hud-enjoy-food" style="display:none;">☕ Sip &amp; Enjoy</button>
-    <button class="hud-btn" id="hud-talk-strangers">💬 Talk to Guests</button>
-    <button class="hud-btn" id="hud-switch-table">🪑 Veranda Table</button>
-    <button class="hud-btn" id="hud-stand-up">🚶 Stand Up / Walk Around</button>
-    <button class="hud-btn" id="hud-back-overview">✦ Courtyard Overview</button>
-  </div>
-
-  <button class="audio-btn" id="audio-toggle" aria-label="Toggle Ambient Soundscape">
-    <span class="eq-bars" aria-hidden="true">
-      <span class="eq-bar"></span>
-      <span class="eq-bar"></span>
-      <span class="eq-bar"></span>
-    </span>
-    <span id="audio-label">Soundscape Off</span>
-  </button>
-
-  <!-- Waiter Service Dialogue -->
-  <div class="waiter-dialogue" id="waiter-dialogue" role="dialog" aria-label="Waiter Service">
-    <div class="waiter-header">
-      <span class="waiter-role">Arjun • Maître d'</span>
-      <button class="close-btn" id="waiter-close" style="color:#F8F5EE; border-color:rgba(248,245,238,0.25); width:26px; height:26px; font-size:0.9rem;">✕</button>
-    </div>
-    <p class="waiter-speech" id="waiter-speech"></p>
-    <div class="waiter-order-list" id="waiter-order-list"></div>
-    <div class="waiter-actions" id="waiter-actions">
-      <button class="hud-btn" id="waiter-browse-menu">Browse Menu</button>
-      <button class="hud-btn gold" id="waiter-confirm-order">Confirm Order</button>
-    </div>
-  </div>
-
-  <!-- Stranger Conversation Dialogue -->
-  <div class="waiter-dialogue" id="stranger-dialogue" role="dialog" aria-label="Talk with Café Guest">
-    <div class="waiter-header">
-      <span class="waiter-role" id="stranger-name-role">Aarav • Pali Hill Architect</span>
-      <button class="close-btn" id="stranger-close" style="color:#F8F5EE; border-color:rgba(248,245,238,0.25); width:26px; height:26px; font-size:0.9rem;">✕</button>
-    </div>
-    <p class="waiter-speech" id="stranger-speech"></p>
-    <div class="waiter-actions" id="stranger-actions"></div>
-  </div>
-
-  <!-- Interactive Table Menu Booklet -->
-  <div class="modal-backdrop" id="menu-modal">
-    <div class="menu-booklet" role="dialog" aria-label="Bonjour Table Menu">
-      <div class="menu-header">
-        <div>
-          <div class="menu-header-sub">La Carte • Pali Hill, Bandra</div>
-          <div class="menu-header-title">Indo-French Table Menu</div>
-        </div>
-        <button class="close-btn" id="close-menu-btn" aria-label="Close Menu">✕</button>
+  <!-- OFFERINGS -->
+  <section class="menu" id="menu" style="background: var(--cream);">
+    <div class="container">
+      <div class="header-block center">
+        <span class="eyebrow">Our Offerings</span>
+        <h2 class="section-title">A Culinary Journey</h2>
+        <p class="section-sub">From handcrafted French patisserie to artisan coffee and fine dining—every creation tells a story.</p>
       </div>
-      <div class="menu-grid" id="menu-grid"></div>
-      <div class="menu-footer">
-        <div class="menu-total" id="menu-total">Order Total: ₹0</div>
-        <div style="display:flex; gap:10px; align-items:center;">
-          <button class="add-order-btn" id="menu-place-waiter">Ring Bell &amp; Order</button>
-          <button class="btn-primary-gold" id="menu-fold-btn" style="padding:9px 20px;">Fold Menu</button>
-        </div>
+      <div class="menu-tabs">
+        <button class="tab-btn active" data-category="desserts">Signature Desserts</button>
+        <button class="tab-btn" data-category="cafe">Artisan Café</button>
+        <button class="tab-btn" data-category="dining">Restaurant Specialties</button>
+      </div>
+      <div class="menu-grid" id="menuGrid"></div>
+      <div class="center">
+        <button class="btn btn-dark" id="openMenuBtn">View Full Menu</button>
       </div>
     </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section class="experience" id="experience">
+    <div class="container experience-grid">
+      <div>
+        <span class="eyebrow">The Experience</span>
+        <h2 class="section-title">Morning coffee, afternoon desserts, evening dining—every moment crafted.</h2>
+        <div class="hours-box">
+          <h3>Opening Hours</h3>
+          <div class="hours-row"><strong>Morning Café</strong><span>08:00 – 12:00</span></div>
+          <div class="hours-row"><strong>All-Day Dining</strong><span>12:00 – 17:00</span></div>
+          <div class="hours-row"><strong>Evening Experience</strong><span>17:00 – 23:00</span></div>
+        </div>
+      </div>
+      <div class="callout">
+        <small>ARTISAN EXPERIENCE</small>
+        <h3>Every visit is an occasion.</h3>
+        <p>From the first sip of morning espresso to the last bite of midnight dessert—every detail, thoughtfully considered. Whether you are dropping in for a single-origin pour-over or celebrating an evening milestone over plated desserts, our space adapts to your pace.</p>
+        <a href="#reserve" class="btn btn-gold">Reserve your table</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- AMENITIES -->
+  <section class="amenities">
+    <div class="container">
+      <div class="header-block center">
+        <span class="eyebrow">Amenities</span>
+        <h2 class="section-title">Thoughtful Hospitality</h2>
+        <p class="section-sub">From the moment you arrive, every detail is designed for your comfort and enjoyment.</p>
+      </div>
+      <div class="amenities-grid">
+        <div class="amenity">
+          <div class="amenity-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01"/></svg>
+          </div>
+          <h3>Free Wi-Fi</h3>
+          <p>High-speed connectivity for work, browsing, or sharing your experience.</p>
+        </div>
+        <div class="amenity">
+          <div class="amenity-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 17V9h3a2.5 2.5 0 0 1 0 5H9"/></svg>
+          </div>
+          <h3>Valet Parking</h3>
+          <p>Convenient parking assistance available for all guests.</p>
+        </div>
+        <div class="amenity">
+          <div class="amenity-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.2"/><path d="M3 20a6 6 0 0 1 12 0M14 20a4.5 4.5 0 0 1 7 0"/></svg>
+          </div>
+          <h3>Family Friendly</h3>
+          <p>High chairs, kids menu, and a welcoming atmosphere for families.</p>
+        </div>
+        <div class="amenity">
+          <div class="amenity-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V10l7-6 7 6v11M9 21v-6h6v6"/></svg>
+          </div>
+          <h3>Private Dining</h3>
+          <p>Intimate spaces for celebrations, meetings, or special occasions.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY & STORIES -->
+  <section class="stories" id="gallery">
+    <div class="container stories-grid">
+      <div>
+        <span class="eyebrow">Guest Stories & Testimonials</span>
+        <h2 class="section-title">Real visits. Real moments. Real delight.</h2>
+        <p class="section-sub">Guests mention the desserts, the coffee, and the warm atmosphere—again and again.</p>
+        <div class="quote-box">
+          <p id="reviewQuote"></p>
+          <div class="quote-author" id="reviewAuthor"></div>
+        </div>
+        <button class="btn btn-outline" id="cycleReviewBtn">Read reviews</button>
+      </div>
+      <div class="gallery">
+        <div class="gallery-tile wide">Velvet Cocoa Torte</div>
+        <div class="gallery-tile">Espresso Bar</div>
+        <div class="gallery-tile">Warm Interiors</div>
+        <div class="gallery-tile">Artisan Pastries</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOCATION & CONTACT -->
+  <section class="location" id="location">
+    <div class="container location-grid">
+      <div class="card">
+        <span class="eyebrow">Find Us</span>
+        <h2 class="section-title" style="font-size:2.2rem;">Visit us in the heart of Bandra West</h2>
+        <p class="section-sub">Drop in for a quiet morning brew, an afternoon sweet escape, or an evening dinner in Union Park.</p>
+        <div class="address">
+          Maison 14, Ground Floor, Pali Hill Road,<br />
+          Union Park, Bandra West,<br />
+          Mumbai, Maharashtra 400050
+        </div>
+        <span class="open-pill"><span class="open-dot"></span> Open daily: 08:00 – 23:00</span>
+        <div class="contact-links">
+          <a href="tel:+919820471920">☎ +91 98204 71920</a>
+          <a href="mailto:hello@bonjourbandra.in">✉ hello@bonjourbandra.in</a>
+        </div>
+      </div>
+      <div class="card" id="contact">
+        <span class="eyebrow">Get in Touch</span>
+        <h2 class="section-title" style="font-size:2.2rem;">Send us a note</h2>
+        <p class="section-sub">Have a question about bespoke cakes, private events, or menu allergens? Write to us below.</p>
+        <form class="form-stack" id="contactForm" novalidate>
+          <div class="field"><label for="contactName">Name</label><input type="text" id="contactName" required /></div>
+          <div class="field"><label for="contactEmail">Email</label><input type="email" id="contactEmail" required /></div>
+          <div class="field"><label for="contactPhone">Phone</label><input type="tel" id="contactPhone" /></div>
+          <div class="field"><label for="contactMsg">Message</label><textarea id="contactMsg" required></textarea></div>
+          <button type="submit" class="btn btn-dark">Send message</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESERVATION -->
+  <section class="reservation" id="reserve">
+    <div class="container reservation-grid">
+      <div>
+        <span class="eyebrow">Reserve Your Table</span>
+        <h2 class="section-title">Weekends fill quickly—book ahead for the best experience.</h2>
+        <p class="section-sub">Secure your preferred dining window in advance for intimate dinners, dessert tastings, or family gatherings.</p>
+        <span class="policy">✓ Free cancellation up to 4 hours before</span>
+        <div class="large-group">
+          <small>RESERVATIONS</small>
+          For large groups or special occasions, call us directly at <a href="tel:+919820471920" style="color:var(--gold);">+91 98204 71920</a>
+        </div>
+      </div>
+      <div class="res-card">
+        <h3>Table Reservation</h3>
+        <form id="reservationForm" novalidate>
+          <div class="two-col">
+            <div class="field"><label for="resName">Full Name</label><input type="text" id="resName" required /></div>
+            <div class="field"><label for="resPhone">Phone Number</label><input type="tel" id="resPhone" required /></div>
+            <div class="field"><label for="resDate">Date</label><input type="date" id="resDate" required /></div>
+            <div class="field">
+              <label for="resTime">Time</label>
+              <select id="resTime" required><option value="">Select</option></select>
+            </div>
+            <div class="field" style="grid-column: span 2;">
+              <label for="resGuests">Number of Guests</label>
+              <select id="resGuests" required>
+                <option value="">Select</option>
+                <option>1 Guest</option><option>2 Guests</option><option>3 Guests</option><option>4 Guests</option>
+                <option>5 Guests</option><option>6 Guests</option><option>7 Guests</option><option>8 Guests</option>
+                <option>9 Guests</option><option>10 Guests</option><option>10+ Guests</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-gold btn-block">Confirm Reservation</button>
+        </form>
+        <div class="confirm-box" id="confirmBox"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <div class="brand" style="font-size:1.3rem;">BONJOUR <span>BANDRA</span></div>
+        <small>© 2026 Bonjour Bandra. All rights reserved.</small>
+      </div>
+      <div class="footer-legal">
+        <button data-legal="privacy">Privacy</button>
+        <button data-legal="terms">Terms</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="modal">
+    <div class="modal-box">
+      <button class="modal-close" id="modalClose" aria-label="Close">×</button>
+      <div id="modalContent"></div>
+    </div>
   </div>
 
-  <!-- Editorial / Reservation Modal -->
-  <div class="modal-backdrop" id="info-modal">
-    <div class="editorial-modal" role="dialog" aria-label="Café Information">
-      <button class="close-btn" id="close-info-btn" aria-label="Close">✕</button>
-      <div class="editorial-eyebrow" id="info-eyebrow">Pali Hill • Bandra West</div>
-      <h2 class="editorial-title" id="info-title">Our Story</h2>
-      <div class="editorial-body" id="info-body"></div>
-      <div id="info-extra"></div>
-    </div>
+  <!-- TOAST -->
+  <div class="toast" id="toast">
+    <strong id="toastTitle"></strong>
+    <span id="toastMsg"></span>
   </div>
 
   <script>
-    (function () {
-      'use strict';
+    // ---------- DATA ----------
+    const menuData = {
+      desserts: [
+        { name: "Velvet Cocoa Torte", price: "₹460", desc: "Dark chocolate ganache, hazelnut praline, gold leaf", mark: "VC" },
+        { name: "Caramel Affair", price: "₹420", desc: "Salted caramel mousse, butter cookie, sea salt", mark: "CA" },
+        { name: "Berry Chocolate Fondant", price: "₹490", desc: "Molten center, seasonal berries, vanilla bean ice cream", mark: "BF" },
+        { name: "Tiramisu Classico", price: "₹440", desc: "Espresso-soaked ladyfingers, mascarpone, cocoa dust", mark: "TC" }
+      ],
+      cafe: [
+        { name: "Single-Origin Pour Over", price: "₹310", desc: "Chikmagalur estate arabica, roasted cocoa and citrus notes", mark: "PO" },
+        { name: "Roasted Hazelnut Mocha", price: "₹340", desc: "Double espresso, 70% dark cocoa, steamed velvety milk", mark: "HM" },
+        { name: "Madagascar Vanilla Cold Brew", price: "₹330", desc: "18-hour steeped cold coffee infused with vanilla bean cream", mark: "CB" },
+        { name: "Almond Frangipane Croissant", price: "₹290", desc: "Flaky French butter pastry filled with roasted almond cream", mark: "AC" }
+      ],
+      dining: [
+        { name: "Truffle Wild Mushroom Risotto", price: "₹680", desc: "Arborio rice, porcini reduction, aged parmesan, truffle oil", mark: "TR" },
+        { name: "Herb-Crusted Cottage Cheese Steak", price: "₹620", desc: "Chargrilled paneer, smoked pepper coulis, sautéed greens", mark: "PS" },
+        { name: "Artisan Wood-Fired Burrata Flatbread", price: "₹650", desc: "Heirloom cherry tomatoes, fresh basil pesto, balsamic glaze", mark: "BF" },
+        { name: "Handcrafted Aglio Olio Peperoncino", price: "₹560", desc: "Spaghetti tossed in roasted garlic, olive oil, sun-dried tomatoes", mark: "AO" }
+      ]
+    };
 
-      // =========================================================================
-      // 1. MENU & STRANGER CONVERSATION DATA
-      // =========================================================================
-      const MENU_ITEMS = [
-        {
-          id: 'croissant',
-          cat: 'Viennoiserie',
-          name: 'Cardamom Butter Croissant',
-          price: 340,
-          type: 'pastry',
-          customs: ['Warm & Flaky', 'Extra Cardamom', 'Honey Drizzle'],
-          notes: 'Twenty-seven flaky French cultured-butter layers infused with freshly ground Malabar green cardamom.'
-        },
-        {
-          id: 'davara',
-          cat: 'Heritage Brew',
-          name: 'Kumbakonam Filter Coffee Davara',
-          price: 280,
-          type: 'coffee',
-          customs: ['Classic Froth', 'Double Decoction', 'Oat Milk'],
-          notes: 'Single-estate Chikmagalur peaberry decoction frothed in traditional brass davara & tumbler.'
-        },
-        {
-          id: 'millefeuille',
-          cat: 'Pâtisserie',
-          name: 'Alphonso Mango Mille-Feuille',
-          price: 490,
-          type: 'mille',
-          customs: ['Chilled Cream', 'Pistachio Dust', 'Extra Caramel'],
-          notes: 'Caramelized puff pastry layered with Ratnagiri Alphonso cream and Tahitian vanilla bean.'
-        },
-        {
-          id: 'brioche',
-          cat: 'Signature Pairing',
-          name: 'Truffle Brioche & Masala Chai',
-          price: 420,
-          type: 'coffee',
-          customs: ['Spiced Assam', 'Light Sugar', 'Extra Truffle Butter'],
-          notes: 'Warm toasted brioche brushed with black truffle butter, paired with Assam spiced chai.'
-        },
-        {
-          id: 'painchoc',
-          cat: 'Viennoiserie',
-          name: 'Rosewater Pain au Chocolat',
-          price: 360,
-          type: 'pastry',
-          customs: ['70% Dark', 'Kannauj Rose Glaze', 'Toasted'],
-          notes: '70% single-origin dark chocolate batons wrapped in delicate pastry with Kannauj rosewater glaze.'
-        },
-        {
-          id: 'icedcreme',
-          cat: 'Chilled Brew',
-          name: 'Nilgiri Lavender Iced Café Crème',
-          price: 320,
-          type: 'iced',
-          customs: ['Light Ice', 'Lavender Mist', 'Condensed Milk'],
-          notes: 'Slow-steeped cold brew finished with velvety condensed milk and Nilgiri lavender mist.'
-        }
-      ];
+    const reviews = [
+      { quote: "The Velvet Cocoa Torte paired with their house espresso is unmatched in Bandra. Warm lighting, attentive staff, and desserts that look like Parisian art.", author: "— Kabir M., Verified Guest" },
+      { quote: "We celebrated our anniversary in the private dining corner. From the truffle risotto to the Berry Chocolate Fondant, every course felt special.", author: "— Rhea & Siddharth K., Verified Guests" },
+      { quote: "My favourite morning spot in Union Park. Fast Wi-Fi, leafy Bandra vibe, and the Tiramisu Classico is simply unforgettable.", author: "— Tanya D., Local Guide" }
+    ];
 
-      const STRANGERS = [
-        {
-          id: 'aarav',
-          name: 'Aarav',
-          role: 'Heritage Architect • Pali Hill',
-          greet: '"Look at how the afternoon sun hits those 1928 lime-plaster arches. I come here every week just to sketch the courtyard tiles."',
-          topics: [
-            {
-              label: 'Ask about the bungalow',
-              reply: '"Built in 1928 by a Goan-Portuguese family. Notice the deep teal louvered shutters—they let the sea breeze in from Carter Road while keeping out the midday glare."'
-            },
-            {
-              label: 'What do you order here?',
-              reply: '"Always the Kumbakonam Filter Coffee Davara. Watching Arjun pour it frothy in brass never gets old!"',
-              recommendId: 'davara'
-            }
-          ]
-        },
-        {
-          id: 'claire',
-          name: 'Claire',
-          role: 'Visiting Pastry Chef • Marseille',
-          greet: '"Bonjour! I came to Mumbai for a week and ended up staying a month—mostly because of the cardamom croissants here."',
-          topics: [
-            {
-              label: 'How does it compare to Paris?',
-              reply: '"The lamination is pure Marseille craft, but pairing French cultured butter with Malabar green cardamom? That is pure Bandra magic."'
-            },
-            {
-              label: 'Recommend a pastry?',
-              reply: '"Try the Alphonso Mango Mille-Feuille. The caramelized puff pastry with Ratnagiri mango cream is unforgettable."',
-              recommendId: 'millefeuille'
-            }
-          ]
-        },
-        {
-          id: 'meera',
-          name: 'Meera',
-          role: 'Indie Filmmaker • Bandra West',
-          greet: '"Hey! Quietest corner in Mumbai, isn’t it? I’m writing my next screenplay right under this banyan tree."',
-          topics: [
-            {
-              label: 'Best time to visit?',
-              reply: '"Stay until twilight! Switch to Evening mode—when the fairy lights and tabletop candles come on, the whole courtyard feels warm and cinematic."'
-            },
-            {
-              label: 'Your writing fuel?',
-              reply: '"Truffle Brioche & Masala Chai. Keeps me warm and inspired through three rewrites!"',
-              recommendId: 'brioche'
-            }
-          ]
-        },
-        {
-          id: 'kabir',
-          name: 'Kabir',
-          role: 'Jazz Vinyl Collector • Chapel Road',
-          greet: '"Good afternoon! Can you hear the coastal breeze in the palms? Pair it with a cold brew and you don’t need anything else."',
-          topics: [
-            {
-              label: 'Tell me about Bandra',
-              reply: '"Pali Hill has this unhurried rhythm—old stone walls, bougainvillea, scooters humming down the lane. Bonjour captures that soul effortlessly."'
-            },
-            {
-              label: 'Favorite cold drink?',
-              reply: '"The Nilgiri Lavender Iced Café Crème. Super refreshing after walking up from Bandstand."',
-              recommendId: 'icedcreme'
-            }
-          ]
-        }
-      ];
+    // ---------- HELPERS ----------
+    const $ = (id) => document.getElementById(id);
 
-      const STATE = {
-        mode: 'LANDING',
-        timeOfDay: 'DAY',
-        timeBlend: 0,
-        targetTimeBlend: 0,
-        activeTableKey: 'courtyard',
-        order: {},
-        itemCustoms: {},
-        servedPortions: 0,
-        audioEnabled: false,
-        waiterState: 'IDLE',
-        waiterTimer: 0,
-        waiterProgress: 0,
-        activeStrangerIdx: 0
-      };
-
-      // =========================================================================
-      // 2. PROCEDURAL PBR TEXTURES
-      // =========================================================================
-      function makeMosaicTextures() {
-        const c = document.createElement('canvas');
-        const b = document.createElement('canvas');
-        c.width = b.width = 512; c.height = b.height = 512;
-        const ctx = c.getContext('2d'), btx = b.getContext('2d');
-        ctx.fillStyle = '#F3ECE0'; ctx.fillRect(0, 0, 512, 512);
-        btx.fillStyle = '#E0E0E0'; btx.fillRect(0, 0, 512, 512);
-
-        const cell = 128;
-        for (let gx = 0; gx < 4; gx++) {
-          for (let gy = 0; gy < 4; gy++) {
-            const x = gx * cell, y = gy * cell;
-            ctx.fillStyle = (gx + gy) % 2 === 0 ? '#F7F2E8' : '#EDE4D3';
-            ctx.fillRect(x, y, cell, cell);
-            ctx.strokeStyle = '#1D5A5A'; ctx.lineWidth = 4;
-            ctx.strokeRect(x + 8, y + 8, cell - 16, cell - 16);
-
-            const cx = x + cell / 2, cy = y + cell / 2;
-            ctx.fillStyle = '#C46442';
-            ctx.beginPath(); ctx.moveTo(cx, cy - 36); ctx.lineTo(cx + 36, cy);
-            ctx.lineTo(cx, cy + 36); ctx.lineTo(cx - 36, cy); ctx.closePath(); ctx.fill();
-
-            ctx.fillStyle = '#1D5A5A'; ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#D4AF37'; ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill();
-
-            ctx.fillStyle = '#2E2926';
-            [[x+12,y+12],[x+cell-12,y+12],[x+12,y+cell-12],[x+cell-12,y+cell-12]].forEach(([px,py]) => {
-              ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI*2); ctx.fill();
-            });
-
-            ctx.strokeStyle = 'rgba(65, 55, 48, 0.32)'; ctx.lineWidth = 3;
-            ctx.strokeRect(x, y, cell, cell);
-            btx.strokeStyle = '#383838'; btx.lineWidth = 5;
-            btx.strokeRect(x, y, cell, cell);
-          }
-        }
-        const map = new THREE.CanvasTexture(c);
-        const bump = new THREE.CanvasTexture(b);
-        [map, bump].forEach((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 9); t.anisotropy = 8; });
-        return { map, bump };
+    function buildTimeOptions(select, startHour, endHour) {
+      for (let h = startHour; h <= endHour; h++) {
+        const label = String(h).padStart(2, "0") + ":00";
+        select.insertAdjacentHTML("beforeend", `<option value="${label}">${label}</option>`);
       }
+    }
 
-      function makePlasterTextures() {
-        const c = document.createElement('canvas');
-        const b = document.createElement('canvas');
-        c.width = b.width = 256; c.height = b.height = 256;
-        const ctx = c.getContext('2d'), btx = b.getContext('2d');
-        ctx.fillStyle = '#E6A868'; ctx.fillRect(0, 0, 256, 256);
-        btx.fillStyle = '#808080'; btx.fillRect(0, 0, 256, 256);
+    function showToast(title, message) {
+      $("toastTitle").textContent = title;
+      $("toastMsg").textContent = message;
+      $("toast").classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => $("toast").classList.remove("show"), 5000);
+    }
 
-        for (let i = 0; i < 4200; i++) {
-          const x = Math.random() * 256, y = Math.random() * 256, r = 1 + Math.random() * 5;
-          const light = Math.random() > 0.5;
-          ctx.fillStyle = light ? 'rgba(255, 228, 190, 0.09)' : 'rgba(165, 92, 46, 0.08)';
-          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-          btx.fillStyle = light ? 'rgba(220,220,220,0.12)' : 'rgba(50,50,50,0.12)';
-          btx.beginPath(); btx.arc(x, y, r, 0, Math.PI * 2); btx.fill();
-        }
-        const map = new THREE.CanvasTexture(c);
-        const bump = new THREE.CanvasTexture(b);
-        [map, bump].forEach((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 2); });
-        return { map, bump };
+    function openModal(html) {
+      $("modalContent").innerHTML = html;
+      $("modal").classList.add("open");
+    }
+
+    function closeModal() {
+      $("modal").classList.remove("open");
+    }
+
+    // Simple, deterministic availability check (no backend).
+    // Certain slots are marked busy so the feedback feels real; replace with your booking API later.
+    function isSlotAvailable(dateStr, timeStr, guests) {
+      const seed = (dateStr + timeStr).split("").reduce((a, c) => a + c.charCodeAt(0), 0);
+      const capacity = guests <= 4 ? 1 : 0;
+      return (seed % 4 !== 0) || capacity;
+    }
+
+    // ---------- INIT ----------
+    const todayStr = new Date().toISOString().split("T")[0];
+    ["quickDate", "resDate", "contactEmail"].forEach(id => {
+      if ($(id) && $(id).type === "date") {
+        $(id).min = todayStr;
       }
-
-      function makeMarbleTexture() {
-        const c = document.createElement('canvas');
-        c.width = c.height = 256;
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = '#FAF8F2'; ctx.fillRect(0, 0, 256, 256);
-        for (let i = 0; i < 18; i++) {
-          ctx.strokeStyle = i % 3 === 0 ? 'rgba(198, 168, 108, 0.24)' : 'rgba(145, 140, 135, 0.16)';
-          ctx.lineWidth = 0.8 + Math.random() * 1.8;
-          ctx.beginPath();
-          let x = Math.random() * 256, y = Math.random() * 256;
-          ctx.moveTo(x, y);
-          for (let s = 0; s < 5; s++) { x += (Math.random() - 0.5) * 90; y += (Math.random() - 0.5) * 90; ctx.lineTo(x, y); }
-          ctx.stroke();
-        }
-        return new THREE.CanvasTexture(c);
-      }
-
-      function makeRattanTexture() {
-        const c = document.createElement('canvas');
-        c.width = c.height = 128;
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = '#CFA168'; ctx.fillRect(0, 0, 128, 128);
-        for (let y = 0; y < 128; y += 8) {
-          for (let x = 0; x < 128; x += 8) {
-            ctx.fillStyle = ((x + y) / 8) % 2 === 0 ? '#E3BA82' : '#B3834C';
-            ctx.fillRect(x + 1, y + 1, 6, 6);
-          }
-        }
-        const tex = new THREE.CanvasTexture(c);
-        tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(4, 4);
-        return tex;
-      }
-
-      function makeRoofTextures() {
-        const c = document.createElement('canvas');
-        const b = document.createElement('canvas');
-        c.width = b.width = 256; c.height = b.height = 256;
-        const ctx = c.getContext('2d'), btx = b.getContext('2d');
-        ctx.fillStyle = '#B25034'; ctx.fillRect(0, 0, 256, 256);
-        btx.fillStyle = '#707070'; btx.fillRect(0, 0, 256, 256);
-        for (let y = 0; y < 256; y += 24) {
-          ctx.fillStyle = 'rgba(40, 14, 8, 0.25)'; ctx.fillRect(0, y, 256, 4);
-          btx.fillStyle = '#252525'; btx.fillRect(0, y, 256, 4);
-          for (let x = 0; x < 256; x += 18) {
-            ctx.fillStyle = Math.random() > 0.5 ? 'rgba(225, 118, 76, 0.25)' : 'rgba(130, 44, 24, 0.22)';
-            ctx.fillRect(x, y + 4, 15, 20);
-            btx.fillStyle = '#C8C8C8'; btx.fillRect(x + 2, y + 5, 11, 18);
-          }
-        }
-        const map = new THREE.CanvasTexture(c);
-        const bump = new THREE.CanvasTexture(b);
-        [map, bump].forEach((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(8, 3); });
-        return { map, bump };
-      }
-
-      // =========================================================================
-      // 3. THREE.JS SCENE, RENDERER, SUNLIT IBL & LUMINOUS LIGHTING
-      // =========================================================================
-      const container = document.getElementById('canvas-container');
-      const scene = new THREE.Scene();
-      scene.fog = new THREE.FogExp2(0xF3DFC4, 0.0085);
-
-      const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 200);
-      camera.position.set(10.5, 6.2, 13.5);
-
-      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.24;
-      container.appendChild(renderer.domElement);
-
-      // Bright Sunny IBL Environment Map for crisp PBR reflections without darkening
-      const pmremGen = new THREE.PMREMGenerator(renderer);
-      const envScene = new THREE.Scene();
-      const envGeo = new THREE.SphereGeometry(20, 24, 16);
-      const envMat = new THREE.ShaderMaterial({
-        side: THREE.BackSide,
-        vertexShader: `varying vec3 vPos; void main() { vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-        fragmentShader: `
-          varying vec3 vPos;
-          void main() {
-            float h = clamp(normalize(vPos).y * 0.5 + 0.5, 0.0, 1.0);
-            vec3 ground = vec3(0.68, 0.52, 0.38);
-            vec3 horizon = vec3(1.0, 0.88, 0.72);
-            vec3 sky = vec3(0.50, 0.72, 0.94);
-            vec3 col = h < 0.5 ? mix(ground, horizon, h * 2.0) : mix(horizon, sky, (h - 0.5) * 2.0);
-            gl_FragColor = vec4(col * 1.45, 1.0);
-          }
-        `
-      });
-      envScene.add(new THREE.Mesh(envGeo, envMat));
-      scene.environment = pmremGen.fromScene(envScene, 0.04).texture;
-      pmremGen.dispose();
-
-      // Custom GLSL Sky Dome
-      const skyUniforms = { uTimeBlend: { value: 0.0 }, uTime: { value: 0.0 } };
-      const skyMat = new THREE.ShaderMaterial({
-        side: THREE.BackSide,
-        depthWrite: false,
-        uniforms: skyUniforms,
-        vertexShader: `
-          varying vec3 vWorldPos;
-          void main() {
-            vec4 wp = modelMatrix * vec4(position, 1.0);
-            vWorldPos = wp.xyz;
-            gl_Position = projectionMatrix * viewMatrix * wp;
-          }
-        `,
-        fragmentShader: `
-          varying vec3 vWorldPos;
-          uniform float uTimeBlend;
-          uniform float uTime;
-          float hash(vec3 p) {
-            p = fract(p * 0.3183099 + 0.1); p *= 17.0;
-            return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
-          }
-          void main() {
-            vec3 dir = normalize(vWorldPos);
-            float h = clamp(dir.y, 0.0, 1.0);
-            vec3 dayZenith = vec3(0.28, 0.56, 0.88);
-            vec3 dayHorizon = vec3(1.0, 0.84, 0.62);
-            vec3 daySky = mix(dayHorizon, dayZenith, pow(h, 0.52));
-            vec3 sunDir = normalize(vec3(0.65, 0.34, 0.45));
-            float sunAmt = max(dot(dir, sunDir), 0.0);
-            daySky += vec3(1.0, 0.90, 0.65) * pow(sunAmt, 14.0) * 0.55;
-
-            vec3 eveZenith = vec3(0.08, 0.11, 0.25);
-            vec3 eveHorizon = vec3(0.32, 0.22, 0.36);
-            vec3 eveSky = mix(eveHorizon, eveZenith, pow(h, 0.6));
-            float star = step(0.9965, hash(floor(dir * 260.0)));
-            float twinkle = 0.6 + 0.4 * sin(uTime * 2.5 + dir.x * 40.0);
-            eveSky += vec3(0.96, 0.92, 0.85) * star * twinkle * smoothstep(0.15, 0.55, h);
-
-            gl_FragColor = vec4(mix(daySky, eveSky, uTimeBlend), 1.0);
-          }
-        `
-      });
-      scene.add(new THREE.Mesh(new THREE.SphereGeometry(105, 32, 24), skyMat));
-
-      // Warm, Bright, Peaceful Lighting (Day & Cozy Evening)
-      const ambientLight = new THREE.AmbientLight(0xFFF0DB, 0.55);
-      scene.add(ambientLight);
-
-      const hemiLight = new THREE.HemisphereLight(0xFFF8EB, 0xCFA47A, 1.15);
-      scene.add(hemiLight);
-
-      const sunLight = new THREE.DirectionalLight(0xFFE0B2, 2.15);
-      sunLight.position.set(16, 14, 11);
-      sunLight.castShadow = true;
-      sunLight.shadow.mapSize.set(2048, 2048);
-      sunLight.shadow.camera.near = 2;
-      sunLight.shadow.camera.far = 52;
-      sunLight.shadow.camera.left = -18;
-      sunLight.shadow.camera.right = 18;
-      sunLight.shadow.camera.top = 18;
-      sunLight.shadow.camera.bottom = -18;
-      sunLight.shadow.bias = -0.0004;
-      scene.add(sunLight);
-
-      const bounceLight = new THREE.DirectionalLight(0xFFD6A5, 0.55);
-      bounceLight.position.set(-10, 5, 9);
-      scene.add(bounceLight);
-
-      const interiorLight1 = new THREE.PointLight(0xFFB85C, 1.8, 16);
-      interiorLight1.position.set(-2.2, 3.2, -7.2);
-      scene.add(interiorLight1);
-
-      const interiorLight2 = new THREE.PointLight(0xFFB85C, 1.8, 16);
-      interiorLight2.position.set(2.2, 3.2, -7.2);
-      scene.add(interiorLight2);
-
-      const verandaLight = new THREE.PointLight(0xFFC270, 0.6, 16);
-      verandaLight.position.set(0, 3.6, -2.5);
-      scene.add(verandaLight);
-
-      const fairyAmbientLight = new THREE.PointLight(0xFFC168, 0.0, 26);
-      fairyAmbientLight.position.set(0, 4.4, 2.5);
-      scene.add(fairyAmbientLight);
-
-      // =========================================================================
-      // 4. PBR MATERIALS
-      // =========================================================================
-      const mosaicTex = makeMosaicTextures();
-      const plasterTex = makePlasterTextures();
-      const roofTex = makeRoofTextures();
-      const texMarble = makeMarbleTexture();
-      const texRattan = makeRattanTexture();
-
-      const matCourtyard = new THREE.MeshPhysicalMaterial({
-        map: mosaicTex.map, bumpMap: mosaicTex.bump, bumpScale: 0.012,
-        roughness: 0.32, clearcoat: 0.35, clearcoatRoughness: 0.25
-      });
-      const matPlaster = new THREE.MeshStandardMaterial({
-        map: plasterTex.map, bumpMap: plasterTex.bump, bumpScale: 0.02, roughness: 0.82
-      });
-      const matCreamTrim = new THREE.MeshStandardMaterial({ color: 0xFAF5EC, roughness: 0.55 });
-      const matTealWood = new THREE.MeshStandardMaterial({ color: 0x1E6262, roughness: 0.45 });
-      const matTeakWood = new THREE.MeshStandardMaterial({ color: 0x6B442A, roughness: 0.5 });
-      const matRoof = new THREE.MeshStandardMaterial({ map: roofTex.map, bumpMap: roofTex.bump, bumpScale: 0.045, roughness: 0.74 });
-      const matTerracotta = new THREE.MeshStandardMaterial({ color: 0xC96643, roughness: 0.75 });
-      const matMarble = new THREE.MeshPhysicalMaterial({
-        map: texMarble, roughness: 0.14, metalness: 0.04, clearcoat: 0.85, clearcoatRoughness: 0.12
-      });
-      const matBrass = new THREE.MeshStandardMaterial({ color: 0xE5BE4E, roughness: 0.18, metalness: 0.92 });
-      const matCastIron = new THREE.MeshStandardMaterial({ color: 0x2A2724, roughness: 0.48, metalness: 0.68 });
-      const matRattan = new THREE.MeshStandardMaterial({ map: texRattan, roughness: 0.7 });
-      const matGlass = new THREE.MeshPhysicalMaterial({
-        color: 0xFFF4E0, transparent: true, opacity: 0.36, roughness: 0.06, metalness: 0.1, reflectivity: 0.9
-      });
-      const matPorcelain = new THREE.MeshPhysicalMaterial({ color: 0xFAF8F3, roughness: 0.12, clearcoat: 0.7 });
-      const matCroissant = new THREE.MeshStandardMaterial({ color: 0xD48836, roughness: 0.5 });
-      const matCoffee = new THREE.MeshStandardMaterial({ color: 0x522F18, roughness: 0.22 });
-
-      // =========================================================================
-      // 5. ARCHITECTURE, FOUNTAIN, STREET CONTEXT & VOLUMETRIC RAYS
-      // =========================================================================
-      const floor = new THREE.Mesh(new THREE.BoxGeometry(24, 0.3, 24), matCourtyard);
-      floor.position.set(0, -0.15, 2.5);
-      floor.receiveShadow = true;
-      scene.add(floor);
-
-      const laneGround = new THREE.Mesh(
-        new THREE.PlaneGeometry(90, 90),
-        new THREE.MeshStandardMaterial({ color: 0x6B5D50, roughness: 0.9 })
-      );
-      laneGround.rotation.x = -Math.PI / 2;
-      laneGround.position.y = -0.29;
-      laneGround.receiveShadow = true;
-      scene.add(laneGround);
-
-      function addPerimeterWall(x, z, w, d) {
-        const wall = new THREE.Mesh(new THREE.BoxGeometry(w, 1.05, d), matPlaster);
-        wall.position.set(x, 0.525, z); wall.castShadow = true; wall.receiveShadow = true;
-        scene.add(wall);
-        const cap = new THREE.Mesh(new THREE.BoxGeometry(w + 0.12, 0.12, d + 0.12), matCreamTrim);
-        cap.position.set(x, 1.11, z); cap.castShadow = true;
-        scene.add(cap);
-      }
-      addPerimeterWall(-11.7, 3.0, 0.45, 19);
-      addPerimeterWall(11.7, 3.0, 0.45, 19);
-      addPerimeterWall(-7.5, 12.4, 8.8, 0.45);
-      addPerimeterWall(7.5, 12.4, 8.8, 0.45);
-
-      // Vintage Teal Scooter outside gate
-      const scooter = new THREE.Group();
-      scooter.position.set(4.5, -0.1, 14.0); scooter.rotation.y = -0.35;
-      const scBody = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.42, 1.35), new THREE.MeshPhysicalMaterial({ color: 0x1E6262, roughness: 0.22, clearcoat: 0.85 }));
-      scBody.position.y = 0.42; scBody.castShadow = true; scooter.add(scBody);
-      [-0.45, 0.45].forEach((wz) => {
-        const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.06, 10, 18), matCastIron);
-        wheel.rotation.y = Math.PI / 2; wheel.position.set(0, 0.2, wz); scooter.add(wheel);
-      });
-      scene.add(scooter);
-
-      // Heritage Water Fountain
-      const fountainGroup = new THREE.Group();
-      fountainGroup.position.set(5.4, 0, -0.4);
-      const fBasin = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 0.92, 0.42, 24), matCreamTrim);
-      fBasin.position.y = 0.21; fBasin.castShadow = true; fBasin.receiveShadow = true;
-      fountainGroup.add(fBasin);
-      const fPillar = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 0.85, 16), matCreamTrim);
-      fPillar.position.y = 0.55; fountainGroup.add(fPillar);
-
-      const waterUniforms = { uTime: { value: 0 } };
-      const waterMat = new THREE.ShaderMaterial({
-        uniforms: waterUniforms, transparent: true,
-        vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-        fragmentShader: `
-          varying vec2 vUv; uniform float uTime;
-          void main() {
-            float d = length(vUv - 0.5);
-            float ripple = sin(d * 38.0 - uTime * 3.5) * 0.5 + 0.5;
-            vec3 deep = vec3(0.16, 0.52, 0.58);
-            vec3 sheen = vec3(0.82, 0.94, 0.98);
-            gl_FragColor = vec4(mix(deep, sheen, ripple * 0.32), 0.9);
-          }
-        `
-      });
-      const waterDisc = new THREE.Mesh(new THREE.CircleGeometry(0.92, 28), waterMat);
-      waterDisc.rotation.x = -Math.PI / 2; waterDisc.position.y = 0.43;
-      fountainGroup.add(waterDisc);
-      scene.add(fountainGroup);
-
-      // Bungalow
-      const bungalow = new THREE.Group();
-      scene.add(bungalow);
-
-      const plinth = new THREE.Mesh(new THREE.BoxGeometry(15.6, 0.36, 4.4), matTerracotta);
-      plinth.position.set(0, 0.18, -3.1); plinth.receiveShadow = true; plinth.castShadow = true;
-      bungalow.add(plinth);
-      const step1 = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.18, 0.65), matTerracotta);
-      step1.position.set(0, 0.09, -0.6); step1.receiveShadow = true;
-      bungalow.add(step1);
-      const verandaFloor = new THREE.Mesh(new THREE.BoxGeometry(15.2, 0.04, 4.1), matCourtyard);
-      verandaFloor.position.set(0, 0.38, -3.1); verandaFloor.receiveShadow = true;
-      bungalow.add(verandaFloor);
-
-      // Arched Veranda Colonnade
-      const archShape = new THREE.Shape();
-      archShape.moveTo(-7.6, 0); archShape.lineTo(7.6, 0);
-      archShape.lineTo(7.6, 4.3); archShape.lineTo(-7.6, 4.3); archShape.closePath();
-      [-4.6, 0, 4.6].forEach((ax) => {
-        const hole = new THREE.Path(); const r = 1.65;
-        hole.moveTo(ax - r, 0); hole.lineTo(ax - r, 2.25);
-        hole.absarc(ax, 2.25, r, Math.PI, 0, true);
-        hole.lineTo(ax + r, 0); hole.closePath();
-        archShape.holes.push(hole);
-      });
-      const archFacade = new THREE.Mesh(
-        new THREE.ExtrudeGeometry(archShape, { depth: 0.42, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04 }),
-        matPlaster
-      );
-      archFacade.position.set(0, 0.36, -1.25); archFacade.castShadow = true; archFacade.receiveShadow = true;
-      bungalow.add(archFacade);
-
-      // Columns + Warm Brass Wall Sconces
-      const sconceMaterials = [];
-      [-7.2, -2.3, 2.3, 7.2].forEach((cx) => {
-        const col = new THREE.Mesh(new THREE.BoxGeometry(0.54, 4.3, 0.52), matCreamTrim);
-        col.position.set(cx, 2.51, -1.04); col.castShadow = true; col.receiveShadow = true;
-        bungalow.add(col);
-
-        const sconceMat = new THREE.MeshStandardMaterial({ color: 0xFFE6A8, emissive: 0xFFB347, emissiveIntensity: 0.5 });
-        sconceMaterials.push(sconceMat);
-        const sconce = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), sconceMat);
-        sconce.position.set(cx, 2.7, -0.74);
-        bungalow.add(sconce);
-      });
-
-      const cornice = new THREE.Mesh(new THREE.BoxGeometry(16.1, 0.24, 0.72), matCreamTrim);
-      cornice.position.set(0, 4.72, -1.05); cornice.castShadow = true;
-      bungalow.add(cornice);
-
-      function addWallSeg(x, y, z, w, h, d) {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), matPlaster);
-        m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
-        bungalow.add(m);
-      }
-      addWallSeg(-4.7, 2.5, -5.0, 5.8, 4.3, 0.35);
-      addWallSeg(4.7, 2.5, -5.0, 5.8, 4.3, 0.35);
-      addWallSeg(0, 4.1, -5.0, 3.6, 1.1, 0.35);
-
-      function createLouveredWindow(wx) {
-        const g = new THREE.Group();
-        g.position.set(wx, 2.35, -4.78);
-        g.add(new THREE.Mesh(new THREE.PlaneGeometry(1.4, 2.1), matGlass));
-        const frame = new THREE.Mesh(new THREE.BoxGeometry(1.56, 2.26, 0.08), matCreamTrim);
-        frame.position.z = -0.05; g.add(frame);
-        [-0.98, 0.98].forEach((sx, idx) => {
-          const shutter = new THREE.Group();
-          shutter.position.set(sx, 0, 0.08); shutter.rotation.y = idx === 0 ? 0.35 : -0.35;
-          const panel = new THREE.Mesh(new THREE.BoxGeometry(0.62, 2.1, 0.06), matTealWood);
-          panel.castShadow = true; shutter.add(panel);
-          for (let ly = -0.85; ly <= 0.85; ly += 0.14) {
-            const slat = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.04, 0.09), matTealWood);
-            slat.position.set(0, ly, 0.02); slat.rotation.x = 0.45; shutter.add(slat);
-          }
-          g.add(shutter);
-        });
-        bungalow.add(g);
-      }
-      createLouveredWindow(-4.7);
-      createLouveredWindow(4.7);
-
-      [-0.86, 0.86].forEach((dx, idx) => {
-        const doorPivot = new THREE.Group();
-        doorPivot.position.set(dx < 0 ? -1.72 : 1.72, 0.38, -4.92);
-        doorPivot.rotation.y = idx === 0 ? -0.45 : 0.45;
-        const leafOffset = idx === 0 ? 0.84 : -0.84;
-        const frame = new THREE.Mesh(new THREE.BoxGeometry(1.68, 3.1, 0.09), matTeakWood);
-        frame.position.set(leafOffset, 1.55, 0); frame.castShadow = true; doorPivot.add(frame);
-        const glass = new THREE.Mesh(new THREE.BoxGeometry(1.36, 2.65, 0.03), matGlass);
-        glass.position.set(leafOffset, 1.65, 0); doorPivot.add(glass);
-        const handle = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 12), matBrass);
-        handle.position.set(leafOffset + (idx === 0 ? 0.62 : -0.62), 1.2, 0.08); doorPivot.add(handle);
-        bungalow.add(doorPivot);
-      });
-
-      const roofLeft = new THREE.Mesh(new THREE.BoxGeometry(16.8, 0.22, 6.2), matRoof);
-      roofLeft.position.set(0, 5.55, -2.5); roofLeft.rotation.x = 0.28; roofLeft.castShadow = true;
-      bungalow.add(roofLeft);
-      const roofBack = new THREE.Mesh(new THREE.BoxGeometry(16.8, 0.22, 6.2), matRoof);
-      roofBack.position.set(0, 5.55, -7.8); roofBack.rotation.x = -0.28;
-      bungalow.add(roofBack);
-
-      // Interior Dining Room
-      const interiorBack = new THREE.Mesh(new THREE.BoxGeometry(15.2, 4.5, 0.3), new THREE.MeshStandardMaterial({ color: 0xF2E2CC, roughness: 0.78 }));
-      interiorBack.position.set(0, 2.6, -9.8); interiorBack.receiveShadow = true;
-      bungalow.add(interiorBack);
-      const interiorFloor = new THREE.Mesh(new THREE.BoxGeometry(15.2, 0.38, 4.9), new THREE.MeshStandardMaterial({ color: 0x5C3D26, roughness: 0.52 }));
-      interiorFloor.position.set(0, 0.19, -7.4); interiorFloor.receiveShadow = true;
-      bungalow.add(interiorFloor);
-
-      [-2.2, 0, 2.2].forEach((ax, i) => {
-        const frame = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.4, 0.08), matBrass);
-        frame.position.set(ax, 2.55, -9.62); bungalow.add(frame);
-        const canvasArt = new THREE.Mesh(
-          new THREE.PlaneGeometry(0.92, 1.22),
-          new THREE.MeshStandardMaterial({ color: i === 1 ? 0x1D5A5A : 0xD2764B, roughness: 0.68 })
-        );
-        canvasArt.position.set(ax, 2.55, -9.57); bungalow.add(canvasArt);
-      });
-
-      const pendantMaterials = [];
-      [-2.2, 2.2].forEach((px) => {
-        const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.6), matCastIron);
-        cord.position.set(px, 4.1, -7.2); bungalow.add(cord);
-        const shade = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.28, 20, 1, true), matBrass);
-        shade.position.set(px, 3.3, -7.2); bungalow.add(shade);
-        const bulbMat = new THREE.MeshStandardMaterial({ color: 0xFFE5A3, emissive: 0xFFB347, emissiveIntensity: 1.5 });
-        pendantMaterials.push(bulbMat);
-        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 14), bulbMat);
-        bulb.position.set(px, 3.22, -7.2); bungalow.add(bulb);
-      });
-
-      const sunbeams = [];
-      const beamMat = new THREE.MeshBasicMaterial({
-        color: 0xFFE6AA, transparent: true, opacity: 0.042,
-        depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending
-      });
-      [[-3.2, 3.8, 2.2], [1.4, 4.0, 3.5], [4.5, 3.8, 1.8]].forEach(([bx, by, bz]) => {
-        const beam = new THREE.Mesh(new THREE.ConeGeometry(2.2, 8.5, 16, 1, true), beamMat);
-        beam.position.set(bx, by, bz); beam.rotation.z = 0.42; beam.rotation.x = -0.25;
-        scene.add(beam); sunbeams.push(beam);
-      });
-
-      // =========================================================================
-      // 6. FURNITURE & TABLEWARE
-      // =========================================================================
-      function createBistroChair(x, z, rotY) {
-        const chair = new THREE.Group();
-        chair.position.set(x, 0, z); chair.rotation.y = rotY;
-        const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.25, 0.04, 20), matRattan);
-        seat.position.y = 0.46; seat.castShadow = true; chair.add(seat);
-        const cushion = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.025, 18), matCreamTrim);
-        cushion.position.y = 0.49; chair.add(cushion);
-        const seatRim = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.02, 8, 24), matTeakWood);
-        seatRim.rotation.x = Math.PI / 2; seatRim.position.y = 0.46; chair.add(seatRim);
-        [[-0.17,-0.17],[0.17,-0.17],[-0.17,0.17],[0.17,0.17]].forEach(([lx, lz]) => {
-          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.014, 0.47, 8), matTeakWood);
-          leg.position.set(lx * 1.12, 0.23, lz * 1.12);
-          leg.rotation.z = lx * 0.25; leg.rotation.x = -lz * 0.25;
-          leg.castShadow = true; chair.add(leg);
-        });
-        const backCurve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(-0.21, 0.46, -0.18), new THREE.Vector3(-0.18, 0.88, -0.25),
-          new THREE.Vector3(0, 0.96, -0.27), new THREE.Vector3(0.18, 0.88, -0.25),
-          new THREE.Vector3(0.21, 0.46, -0.18)
-        ]);
-        const backFrame = new THREE.Mesh(new THREE.TubeGeometry(backCurve, 20, 0.02, 8, false), matTeakWood);
-        backFrame.castShadow = true; chair.add(backFrame);
-        const backCane = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.34, 14, 1, true, -0.9, 1.8), matRattan);
-        backCane.position.set(0, 0.72, -0.06); backCane.rotation.y = Math.PI; chair.add(backCane);
-        return chair;
-      }
-
-      function createDavaraCoffee() {
-        const g = new THREE.Group();
-        const katoriPts = [
-          new THREE.Vector2(0, 0), new THREE.Vector2(0.045, 0),
-          new THREE.Vector2(0.062, 0.036), new THREE.Vector2(0.056, 0.038),
-          new THREE.Vector2(0.04, 0.008), new THREE.Vector2(0, 0.008)
-        ];
-        const katori = new THREE.Mesh(new THREE.LatheGeometry(katoriPts, 20), matBrass);
-        katori.castShadow = true; g.add(katori);
-        const tumblerPts = [
-          new THREE.Vector2(0, 0.009), new THREE.Vector2(0.032, 0.009),
-          new THREE.Vector2(0.042, 0.088), new THREE.Vector2(0.046, 0.092),
-          new THREE.Vector2(0.038, 0.092), new THREE.Vector2(0.03, 0.015),
-          new THREE.Vector2(0, 0.015)
-        ];
-        const tumbler = new THREE.Mesh(new THREE.LatheGeometry(tumblerPts, 20), matBrass);
-        tumbler.castShadow = true; g.add(tumbler);
-        const foam = new THREE.Mesh(new THREE.CircleGeometry(0.036, 16), matCoffee);
-        foam.rotation.x = -Math.PI / 2; foam.position.y = 0.084; g.add(foam);
-        return g;
-      }
-
-      function createCroissantOnPlate(isMilleFeuille = false) {
-        const g = new THREE.Group();
-        const platePts = [
-          new THREE.Vector2(0, 0), new THREE.Vector2(0.09, 0.002),
-          new THREE.Vector2(0.135, 0.018), new THREE.Vector2(0.13, 0.022),
-          new THREE.Vector2(0.085, 0.006), new THREE.Vector2(0, 0.005)
-        ];
-        const plate = new THREE.Mesh(new THREE.LatheGeometry(platePts, 24), matPorcelain);
-        plate.castShadow = true; plate.receiveShadow = true; g.add(plate);
-        const plateRim = new THREE.Mesh(new THREE.TorusGeometry(0.132, 0.003, 6, 24), matBrass);
-        plateRim.rotation.x = Math.PI / 2; plateRim.position.y = 0.02; g.add(plateRim);
-
-        if (isMilleFeuille) {
-          const pastryMat = new THREE.MeshStandardMaterial({ color: 0xC88A40, roughness: 0.5 });
-          const mangoCream = new THREE.MeshStandardMaterial({ color: 0xFFB833, roughness: 0.35 });
-          for (let layer = 0; layer < 4; layer++) {
-            const box = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.014, 0.055), layer % 2 === 0 ? pastryMat : mangoCream);
-            box.position.y = 0.022 + layer * 0.014; box.castShadow = true; g.add(box);
-          }
-        } else {
-          const croissant = new THREE.Group();
-          croissant.position.y = 0.032;
-          for (let i = 0; i < 7; i++) {
-            const t = (i / 6) - 0.5;
-            const r = 0.032 * (1 - Math.abs(t) * 1.15);
-            const seg = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), matCroissant);
-            seg.scale.set(1.15, 0.78, 1.0);
-            seg.position.set(t * 0.11, 0, Math.abs(t) * 0.035);
-            seg.castShadow = true; croissant.add(seg);
-          }
-          g.add(croissant);
-        }
-        return g;
-      }
-
-      const candleLights = [];
-      function createTableCandle() {
-        const g = new THREE.Group();
-        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.042, 0.025, 16), matBrass);
-        base.position.y = 0.012; g.add(base);
-        const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.032, 0.11, 16, 1, true), matGlass);
-        glass.position.y = 0.07; g.add(glass);
-        const flame = new THREE.Mesh(new THREE.SphereGeometry(0.013, 8, 8), new THREE.MeshBasicMaterial({ color: 0xFFCC66 }));
-        flame.scale.set(0.7, 1.6, 0.7); flame.position.y = 0.055; g.add(flame);
-        const light = new THREE.PointLight(0xFFAA44, 0.0, 5.5);
-        light.position.y = 0.12; g.add(light); candleLights.push(light);
-        return g;
-      }
-
-      function createBistroTable(x, y, z, hasSignatureItems) {
-        const table = new THREE.Group();
-        table.position.set(x, y, z);
-        const basePts = [
-          new THREE.Vector2(0, 0), new THREE.Vector2(0.28, 0),
-          new THREE.Vector2(0.24, 0.04), new THREE.Vector2(0.055, 0.12),
-          new THREE.Vector2(0.042, 0.72), new THREE.Vector2(0.16, 0.74)
-        ];
-        const ped = new THREE.Mesh(new THREE.LatheGeometry(basePts, 20), matCastIron);
-        ped.castShadow = true; table.add(ped);
-        const top = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.54, 0.036, 32), matMarble);
-        top.position.y = 0.758; top.castShadow = true; top.receiveShadow = true; table.add(top);
-        const rim = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.016, 10, 36), matBrass);
-        rim.rotation.x = Math.PI / 2; rim.position.y = 0.758; table.add(rim);
-
-        const candle = createTableCandle();
-        candle.position.set(0, 0.776, -0.15); table.add(candle);
-
-        if (hasSignatureItems) {
-          const davara = createDavaraCoffee();
-          davara.position.set(-0.22, 0.776, 0.12); table.add(davara);
-          const plate = createCroissantOnPlate(false);
-          plate.position.set(0.18, 0.776, 0.14); table.add(plate);
-        }
-        table.add(createBistroChair(0, 0.78, Math.PI));
-        table.add(createBistroChair(0, -0.78, 0));
-        return table;
-      }
-
-      const courtyardTable = createBistroTable(0, 0, 3.2, true);
-      courtyardTable.userData = { tableKey: 'courtyard' };
-      scene.add(courtyardTable);
-
-      const verandaTable = createBistroTable(-4.2, 0.36, -2.9, true);
-      verandaTable.userData = { tableKey: 'veranda' };
-      scene.add(verandaTable);
-
-      const leftGuestTable = createBistroTable(-4.8, 0, 4.4, true);
-      scene.add(leftGuestTable);
-      const rightGuestTable = createBistroTable(4.9, 0, 3.6, true);
-      scene.add(rightGuestTable);
-
-      const tableMenu3D = new THREE.Group();
-      const leatherCover = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.014, 0.21), new THREE.MeshStandardMaterial({ color: 0x4A2E20, roughness: 0.6 }));
-      leatherCover.castShadow = true; tableMenu3D.add(leatherCover);
-      const linenPageL = new THREE.Mesh(new THREE.BoxGeometry(0.125, 0.008, 0.19), new THREE.MeshStandardMaterial({ color: 0xF7F2E6, roughness: 0.85 }));
-      linenPageL.position.set(-0.068, 0.009, 0); tableMenu3D.add(linenPageL);
-      const linenPageR = new THREE.Mesh(new THREE.BoxGeometry(0.125, 0.008, 0.19), new THREE.MeshStandardMaterial({ color: 0xF7F2E6, roughness: 0.85 }));
-      linenPageR.position.set(0.068, 0.009, 0); tableMenu3D.add(linenPageR);
-      tableMenu3D.position.set(-0.04, 0.784, 0.25); tableMenu3D.rotation.y = 0.18;
-      tableMenu3D.userData = { interactiveAction: 'OPEN_MENU' };
-      courtyardTable.add(tableMenu3D);
-
-      const tableBell3D = new THREE.Group();
-      tableBell3D.add(new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.046, 0.012, 20), matCastIron));
-      const bellDome = new THREE.Mesh(new THREE.SphereGeometry(0.036, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), matBrass);
-      bellDome.position.y = 0.008; bellDome.castShadow = true; tableBell3D.add(bellDome);
-      const bellPin = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.016, 10), matBrass);
-      bellPin.position.y = 0.045; tableBell3D.add(bellPin);
-      tableBell3D.position.set(0.32, 0.778, -0.02);
-      tableBell3D.userData = { interactiveAction: 'CALL_WAITER' };
-      courtyardTable.add(tableBell3D);
-
-      // =========================================================================
-      // 7. FOLIAGE, BOUGAINVILLEA & FAIRY LIGHTS
-      // =========================================================================
-      const swayTargets = [];
-      function createPlanter(x, z, scale = 1) {
-        const g = new THREE.Group();
-        g.position.set(x, 0, z); g.scale.setScalar(scale);
-        const potPts = [
-          new THREE.Vector2(0, 0), new THREE.Vector2(0.24, 0),
-          new THREE.Vector2(0.34, 0.45), new THREE.Vector2(0.37, 0.52),
-          new THREE.Vector2(0.3, 0.52), new THREE.Vector2(0.28, 0.42)
-        ];
-        const pot = new THREE.Mesh(new THREE.LatheGeometry(potPts, 18), matTerracotta);
-        pot.castShadow = true; pot.receiveShadow = true; g.add(pot);
-        const bushMat = new THREE.MeshStandardMaterial({ color: 0x3D7A42, roughness: 0.78 });
-        for (let i = 0; i < 6; i++) {
-          const leaf = new THREE.Mesh(new THREE.DodecahedronGeometry(0.22, 1), bushMat);
-          const a = (i / 6) * Math.PI * 2;
-          leaf.position.set(Math.cos(a) * 0.16, 0.58 + (i % 2) * 0.12, Math.sin(a) * 0.16);
-          leaf.castShadow = true; g.add(leaf);
-        }
-        scene.add(g);
-      }
-      createPlanter(-2.3, -0.2, 1.05); createPlanter(2.3, -0.2, 1.05);
-      createPlanter(-9.5, 9.2, 1.25); createPlanter(9.5, 9.2, 1.25);
-
-      function createPalm(x, z, height = 5.5, leanX = 0.6) {
-        const g = new THREE.Group();
-        g.position.set(x, 0, z);
-        const curve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(0, 0, 0),
-          new THREE.Vector3(leanX * 0.35, height * 0.45, 0.2),
-          new THREE.Vector3(leanX, height, 0.3)
-        ]);
-        const trunk = new THREE.Mesh(new THREE.TubeGeometry(curve, 14, 0.16, 10, false), matTeakWood);
-        trunk.castShadow = true; g.add(trunk);
-        const crown = new THREE.Group();
-        crown.position.set(leanX, height, 0.3);
-        const frondMat = new THREE.MeshStandardMaterial({ color: 0x468443, roughness: 0.7, side: THREE.DoubleSide });
-        for (let i = 0; i < 9; i++) {
-          const frondGroup = new THREE.Group();
-          frondGroup.rotation.y = (i / 9) * Math.PI * 2;
-          const frond = new THREE.Mesh(new THREE.ConeGeometry(0.45, 2.8, 4), frondMat);
-          frond.scale.set(1.2, 1, 0.12); frond.rotation.z = -Math.PI / 2.6;
-          frond.position.set(1.25, -0.25, 0); frond.castShadow = true;
-          frondGroup.add(frond); crown.add(frondGroup);
-        }
-        swayTargets.push(crown); g.add(crown); scene.add(g);
-      }
-      createPalm(-9.6, 1.2, 5.8, 0.9);
-      createPalm(9.8, 0.6, 6.2, -0.8);
-      createPalm(9.4, 8.2, 5.2, -0.6);
-      createPalm(-15.5, -3.5, 7.2, 1.1);
-      createPalm(15.0, -4.0, 6.8, -0.9);
-
-      const banyan = new THREE.Group();
-      banyan.position.set(-8.6, 0, 6.8);
-      const barkMat = new THREE.MeshStandardMaterial({ color: 0x5A4330, roughness: 0.9 });
-      const banyanTrunkCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.4, 2.2, -0.2), new THREE.Vector3(1.2, 4.2, -0.6)
-      ]);
-      const bTrunk = new THREE.Mesh(new THREE.TubeGeometry(banyanTrunkCurve, 12, 0.45, 10, false), barkMat);
-      bTrunk.castShadow = true; banyan.add(bTrunk);
-      [[-0.3, 2.4, 0.2], [0.7, 3.0, -0.5], [1.4, 3.5, -0.2]].forEach(([rx, ry, rz]) => {
-        const root = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, ry, 6), barkMat);
-        root.position.set(rx + 0.5, ry / 2, rz); root.castShadow = true; banyan.add(root);
-      });
-      const banyanCanopyMat = new THREE.MeshStandardMaterial({ color: 0x397037, roughness: 0.82 });
-      [[1.2,4.8,-0.4,2.2],[2.8,4.5,-1.2,1.7],[-0.3,4.4,0.4,1.6],[1.8,5.6,0.3,1.5]].forEach(([cx,cy,cz,cr]) => {
-        const cluster = new THREE.Mesh(new THREE.IcosahedronGeometry(cr, 1), banyanCanopyMat);
-        cluster.position.set(cx, cy, cz); cluster.scale.y = 0.65;
-        cluster.castShadow = true; banyan.add(cluster); swayTargets.push(cluster);
-      });
-      scene.add(banyan);
-
-      const bougMats = [0xF05A8E, 0xE24178, 0xFF82B0, 0xD6336C].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.68 }));
-      const vineLeafMat = new THREE.MeshStandardMaterial({ color: 0x366B3A, roughness: 0.78 });
-      function addBougainvilleaCluster(x, y, z, count = 14, spread = 0.9) {
-        const g = new THREE.Group(); g.position.set(x, y, z);
-        for (let i = 0; i < count; i++) {
-          const isFlower = i % 3 !== 0;
-          const m = new THREE.Mesh(
-            new THREE.DodecahedronGeometry(isFlower ? 0.14 + Math.random() * 0.1 : 0.12, 0),
-            isFlower ? bougMats[i % bougMats.length] : vineLeafMat
-          );
-          m.position.set((Math.random()-0.5)*spread, (Math.random()-0.6)*spread*0.8, (Math.random()-0.5)*0.45);
-          m.castShadow = true; g.add(m);
-        }
-        scene.add(g);
-      }
-      addBougainvilleaCluster(-6.4, 4.5, -0.85, 22, 1.6);
-      addBougainvilleaCluster(-2.3, 4.3, -0.85, 18, 1.2);
-      addBougainvilleaCluster(2.3, 4.4, -0.85, 20, 1.3);
-      addBougainvilleaCluster(6.5, 4.5, -0.85, 22, 1.6);
-      addBougainvilleaCluster(-11.4, 1.2, 5.2, 18, 1.4);
-      addBougainvilleaCluster(11.4, 1.2, 5.6, 18, 1.4);
-
-      const fairyBulbMat = new THREE.MeshStandardMaterial({ color: 0xFFF3D1, emissive: 0xFFAE42, emissiveIntensity: 0.2 });
-      [
-        [new THREE.Vector3(-6.8, 4.6, -0.9), new THREE.Vector3(-7.0, 4.2, 6.2)],
-        [new THREE.Vector3(6.8, 4.6, -0.9), new THREE.Vector3(7.4, 4.1, 6.4)],
-        [new THREE.Vector3(-7.0, 4.2, 6.2), new THREE.Vector3(7.4, 4.1, 6.4)],
-        [new THREE.Vector3(-2.3, 4.6, -0.9), new THREE.Vector3(7.4, 4.1, 6.4)]
-      ].forEach(([p1, p2]) => {
-        const mid = p1.clone().lerp(p2, 0.5); mid.y -= 0.55;
-        const curve = new THREE.CatmullRomCurve3([p1, mid, p2]);
-        scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.01, 4, false), matCastIron));
-        for (let t = 0.08; t <= 0.92; t += 0.12) {
-          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), fairyBulbMat);
-          bulb.position.copy(curve.getPoint(t)); bulb.position.y -= 0.05;
-          scene.add(bulb);
-        }
-      });
-
-      // =========================================================================
-      // 8. PARTICLE SYSTEMS (DUST MOTES & STEAM)
-      // =========================================================================
-      const moteCount = 160;
-      const motePos = new Float32Array(moteCount * 3);
-      for (let i = 0; i < moteCount; i++) {
-        motePos[i * 3] = (Math.random() - 0.5) * 18;
-        motePos[i * 3 + 1] = 0.6 + Math.random() * 4.8;
-        motePos[i * 3 + 2] = -3 + Math.random() * 13;
-      }
-      const moteGeo = new THREE.BufferGeometry();
-      moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
-      const moteMat = new THREE.PointsMaterial({ color: 0xFFE39B, size: 0.065, transparent: true, opacity: 0.55, depthWrite: false });
-      scene.add(new THREE.Points(moteGeo, moteMat));
-
-      const steamSystems = [];
-      function addSteamEmitter(parent, x, y, z) {
-        const count = 18;
-        const pos = new Float32Array(count * 3);
-        const seeds = [];
-        for (let i = 0; i < count; i++) {
-          pos[i * 3] = x + (Math.random() - 0.5) * 0.03;
-          pos[i * 3 + 1] = y + Math.random() * 0.35;
-          pos[i * 3 + 2] = z + (Math.random() - 0.5) * 0.03;
-          seeds.push(Math.random() * Math.PI * 2);
-        }
-        const geo = new THREE.BufferGeometry();
-        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-        const mat = new THREE.PointsMaterial({ color: 0xFFFDF8, size: 0.045, transparent: true, opacity: 0.34, depthWrite: false });
-        const pts = new THREE.Points(geo, mat);
-        parent.add(pts);
-        steamSystems.push({ pts, origin: new THREE.Vector3(x, y, z), seeds });
-      }
-      addSteamEmitter(courtyardTable, -0.22, 0.86, 0.12);
-      addSteamEmitter(verandaTable, -0.22, 0.86, 0.12);
-      addSteamEmitter(leftGuestTable, -0.22, 0.86, 0.12);
-      addSteamEmitter(rightGuestTable, -0.22, 0.86, 0.12);
-
-      // =========================================================================
-      // 9. CLEARLY VISIBLE CHARACTERS (EXPRESSIVE FACES, OUTFITS & BADGES)
-      // =========================================================================
-      function createCharacter(shirtColor, vestColor, seated = false, hasBook = false, strangerIdx = -1, skinHex = 0xD29972) {
-        const g = new THREE.Group();
-        const skinMat = new THREE.MeshStandardMaterial({ color: skinHex, roughness: 0.6 });
-        const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.68 });
-        const vestMat = new THREE.MeshStandardMaterial({ color: vestColor, roughness: 0.6 });
-        const hairMat = new THREE.MeshStandardMaterial({ color: 0x221C18, roughness: 0.78 });
-        const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1A1512 });
-
-        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.13, 0.5, 14), vestMat);
-        torso.position.y = seated ? 0.72 : 1.14; torso.castShadow = true; g.add(torso);
-
-        const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.105, 0.06, 12), shirtMat);
-        collar.position.y = seated ? 0.97 : 1.39; g.add(collar);
-
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.125, 16, 16), skinMat);
-        head.position.y = seated ? 1.09 : 1.51; head.castShadow = true; g.add(head);
-
-        // Clear eyes on head so faces read warmly
-        [-0.042, 0.042].forEach((ex) => {
-          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 8), eyeMat);
-          eye.position.set(ex, 0.015, 0.108);
-          head.add(eye);
-        });
-
-        const hair = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 14, 0, Math.PI * 2, 0, Math.PI * 0.54), hairMat);
-        hair.position.y = seated ? 1.11 : 1.53; g.add(hair);
-
-        const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.034, 0.39, 8), shirtMat);
-        armL.position.set(-0.19, seated ? 0.73 : 1.14, seated ? 0.12 : 0);
-        if (seated) armL.rotation.x = -0.8; g.add(armL);
-
-        const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.034, 0.39, 8), shirtMat);
-        armR.position.set(0.19, seated ? 0.73 : 1.14, seated ? 0.12 : 0);
-        if (seated) armR.rotation.x = -0.8; g.add(armR);
-
-        let legL = null, legR = null;
-        if (!seated) {
-          const pantsMat = new THREE.MeshStandardMaterial({ color: 0x262320, roughness: 0.75 });
-          legL = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.048, 0.8, 8), pantsMat);
-          legL.position.set(-0.075, 0.43, 0); legL.castShadow = true; g.add(legL);
-          legR = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.048, 0.8, 8), pantsMat);
-          legR.position.set(0.075, 0.43, 0); legR.castShadow = true; g.add(legR);
-          const apron = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.44, 0.035), shirtMat);
-          apron.position.set(0, 0.8, 0.13); g.add(apron);
-        } else if (hasBook) {
-          const book = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.02, 0.14), new THREE.MeshStandardMaterial({ color: 0x9C4730 }));
-          book.position.set(0, 0.66, 0.24); book.rotation.x = -0.35; g.add(book);
-        }
-
-        if (strangerIdx >= 0) g.userData = { strangerIdx };
-        else g.userData = { interactiveAction: 'CALL_WAITER' };
-        return { group: g, head, armL, armR, legL, legR };
-      }
-
-      const ambientGuests = [];
-      const g1 = createCharacter(0xFAF6EE, 0x286A68, true, true, 0, 0xD29972);
-      g1.group.position.set(-4.8, 0, 3.65); scene.add(g1.group);
-      ambientGuests.push({ ...g1, phase: 0, label: 'Aarav', idx: 0 });
-
-      const g2 = createCharacter(0xFFF6EB, 0xC85D3B, true, false, 1, 0xE5B594);
-      g2.group.position.set(-4.8, 0, 5.15); g2.group.rotation.y = Math.PI; scene.add(g2.group);
-      ambientGuests.push({ ...g2, phase: 1.6, label: 'Claire', idx: 1 });
-
-      const g3 = createCharacter(0xFAF5EC, 0x2E4359, true, false, 2, 0xC88A65);
-      g3.group.position.set(4.9, 0, 2.85); scene.add(g3.group);
-      ambientGuests.push({ ...g3, phase: 3.1, label: 'Meera', idx: 2 });
-
-      const g4 = createCharacter(0xF5EBDC, 0x8B5238, true, true, 3, 0xCE936B);
-      g4.group.position.set(4.9, 0, 4.35); g4.group.rotation.y = Math.PI; scene.add(g4.group);
-      ambientGuests.push({ ...g4, phase: 4.4, label: 'Kabir', idx: 3 });
-
-      // Arjun visibly standing on the sunlit veranda beside the French doors when idle
-      const WAITER_IDLE_POS = new THREE.Vector3(1.35, 0.38, -3.7);
-      const waiter = createCharacter(0xFFFFFF, 0x1F1B18, false, false, -1, 0xC98D67);
-      const waiterTray = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 0.015, 20), matBrass);
-      waiterTray.position.set(0.22, 1.08, 0.24); waiterTray.visible = false;
-      waiter.group.add(waiterTray);
-      waiter.group.position.copy(WAITER_IDLE_POS);
-      scene.add(waiter.group);
-
-      // Floating Character Name Badges (projected 3D -> 2D in Seated/Explore modes)
-      const charLabelsLayer = document.getElementById('char-labels-layer');
-      const charBadges = [];
-      ambientGuests.forEach((ag) => {
-        const b = document.createElement('button');
-        b.className = 'char-badge hidden';
-        b.textContent = `💬 ${ag.label}`;
-        b.addEventListener('click', (e) => { e.stopPropagation(); openStrangerDialogue(ag.idx); });
-        charLabelsLayer.appendChild(b);
-        charBadges.push({ el: b, group: ag.group, offsetY: 1.42 });
-      });
-      const arjunBadge = document.createElement('button');
-      arjunBadge.className = 'char-badge hidden';
-      arjunBadge.textContent = `🔔 Arjun (Waiter)`;
-      arjunBadge.addEventListener('click', (e) => { e.stopPropagation(); callWaiter(); });
-      charLabelsLayer.appendChild(arjunBadge);
-      charBadges.push({ el: arjunBadge, group: waiter.group, offsetY: 1.85 });
-
-      function updateCharBadges() {
-        const show = STATE.mode !== 'LANDING';
-        charBadges.forEach((cb) => {
-          if (!show) { cb.el.classList.add('hidden'); return; }
-          const worldPos = cb.group.position.clone().add(new THREE.Vector3(0, cb.offsetY, 0));
-          const proj = worldPos.project(camera);
-          if (proj.z > 1) { cb.el.classList.add('hidden'); return; }
-          cb.el.classList.remove('hidden');
-          cb.el.style.left = `${(proj.x * 0.5 + 0.5) * window.innerWidth}px`;
-          cb.el.style.top = `${(-proj.y * 0.5 + 0.5) * window.innerHeight}px`;
-        });
-      }
-
-      // =========================================================================
-      // 10. CAMERA STATE MACHINE
-      // =========================================================================
-      const CAMERA_POSES = {
-        LANDING: { pos: new THREE.Vector3(10.5, 6.2, 13.5), target: new THREE.Vector3(0, 1.75, -1.0) },
-        COURTYARD_SEAT: { pos: new THREE.Vector3(0, 1.24, 3.92), target: new THREE.Vector3(0, 0.92, 1.8) },
-        VERANDA_SEAT: { pos: new THREE.Vector3(-4.2, 1.6, -2.18), target: new THREE.Vector3(-4.2, 1.25, -4.4) },
-        EXPLORE_DEFAULT: { pos: new THREE.Vector3(5.6, 2.6, 8.8), target: new THREE.Vector3(0, 1.6, -1.5) }
-      };
-
-      const camAnim = {
-        active: false, t: 0, duration: 1.45, curve: null,
-        startTarget: new THREE.Vector3(), endTarget: new THREE.Vector3(),
-        currentTarget: CAMERA_POSES.LANDING.target.clone()
-      };
-
-      let lookYaw = 0, lookPitch = 0, orbitTheta = 0.55, orbitPhi = 1.22, orbitRadius = 10.5;
-      const orbitTarget = new THREE.Vector3(0, 1.5, 0.5);
-      let mouseNdc = { x: 0, y: 0 }, isDragging = false, prevPointer = { x: 0, y: 0 };
-      const keysPressed = {};
-
-      function cubicBezierEase(t) {
-        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      }
-
-      function glideCameraTo(destPos, destTarget, duration = 1.45) {
-        const startPos = camera.position.clone();
-        const midPos = startPos.clone().lerp(destPos, 0.5);
-        midPos.y = Math.max(startPos.y, destPos.y) + 0.65;
-        camAnim.curve = new THREE.CatmullRomCurve3([startPos, midPos, destPos]);
-        camAnim.startTarget.copy(camAnim.currentTarget);
-        camAnim.endTarget.copy(destTarget);
-        camAnim.t = 0; camAnim.duration = duration; camAnim.active = true;
-      }
-
-      // =========================================================================
-      // 11. HOTSPOTS
-      // =========================================================================
-      const HOTSPOTS = [
-        { id: 'hs-croissant', tag: 'Viennoiserie', title: 'Croissant aux Épices', body: 'Cultured French butter laminated with Malabar green cardamom, baked golden every morning.', pos: new THREE.Vector3(0.22, 0.92, 3.34), action: () => enterSeatedMode('courtyard') },
-        { id: 'hs-davara', tag: 'Heritage Brew', title: 'Filter Coffee Davara', body: 'Chikmagalur single-estate roast poured high into a traditional South Indian brass davara.', pos: new THREE.Vector3(-0.22, 0.94, 3.32), action: () => enterSeatedMode('courtyard') },
-        { id: 'hs-cottage', tag: 'Architecture', title: 'The Heritage Cottage', body: '1928 Pali Hill Portuguese-colonial bungalow featuring lime-plaster arches and deep teal louvers.', pos: new THREE.Vector3(0, 3.2, -1.2), action: () => openInfoModal('heritage') },
-        { id: 'hs-courtyard', tag: 'Sanctuary', title: 'Le Courtyard', body: 'Hand-laid Bombay geometric mosaic tiles shaded by a sprawling banyan and cascading bougainvillea.', pos: new THREE.Vector3(-4.2, 1.35, -2.9), action: () => enterSeatedMode('veranda') }
-      ];
-
-      const hotspotsLayer = document.getElementById('hotspots-layer');
-      HOTSPOTS.forEach((hs) => {
-        const el = document.createElement('div');
-        el.className = 'hotspot-pin'; el.id = hs.id;
-        el.innerHTML = `<div class="hotspot-dot">+</div><div class="hotspot-card"><div class="hotspot-card-tag">${hs.tag}</div><div class="hotspot-card-title">${hs.title}</div><div class="hotspot-card-body">${hs.body}</div></div>`;
-        el.addEventListener('click', (e) => { e.stopPropagation(); hs.action(); });
-        hotspotsLayer.appendChild(el);
-        hs.el = el;
-      });
-
-      function updateHotspots() {
-        const visible = STATE.mode === 'LANDING';
-        HOTSPOTS.forEach((hs) => {
-          if (!visible) { hs.el.classList.add('hidden'); return; }
-          const proj = hs.pos.clone().project(camera);
-          if (proj.z > 1) { hs.el.classList.add('hidden'); return; }
-          hs.el.classList.remove('hidden');
-          hs.el.style.left = `${(proj.x * 0.5 + 0.5) * window.innerWidth}px`;
-          hs.el.style.top = `${(-proj.y * 0.5 + 0.5) * window.innerHeight}px`;
-        });
-      }
-
-      // =========================================================================
-      // 12. WEB AUDIO API PROCEDURAL SOUNDSCAPE
-      // =========================================================================
-      let audioCtx = null, masterGain = null;
-
-      function initAndStartAudio() {
-        if (!audioCtx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          audioCtx = new AC();
-          masterGain = audioCtx.createGain();
-          masterGain.gain.value = 0.001;
-          masterGain.connect(audioCtx.destination);
-
-          const bufferSize = audioCtx.sampleRate * 3;
-          const noiseBuf = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-          const data = noiseBuf.getChannelData(0);
-          let lastOut = 0;
-          for (let i = 0; i < bufferSize; i++) {
-            const white = Math.random() * 2 - 1;
-            data[i] = (lastOut + 0.02 * white) / 1.02;
-            lastOut = data[i]; data[i] *= 2.8;
-          }
-          const breezeSrc = audioCtx.createBufferSource();
-          breezeSrc.buffer = noiseBuf; breezeSrc.loop = true;
-          const breezeFilter = audioCtx.createBiquadFilter();
-          breezeFilter.type = 'bandpass'; breezeFilter.frequency.value = 340; breezeFilter.Q.value = 0.9;
-          const lfo = audioCtx.createOscillator(); lfo.frequency.value = 0.14;
-          const lfoGain = audioCtx.createGain(); lfoGain.gain.value = 140;
-          lfo.connect(lfoGain); lfoGain.connect(breezeFilter.frequency); lfo.start();
-          const breezeGain = audioCtx.createGain(); breezeGain.gain.value = 0.16;
-          breezeSrc.connect(breezeFilter); breezeFilter.connect(breezeGain); breezeGain.connect(masterGain);
-          breezeSrc.start();
-
-          const chords = [[174.61,220,261.63,329.63],[164.81,196,246.94,293.66],[146.83,174.61,220,261.63,329.63],[130.81,196,246.94,329.63]];
-          let chordIdx = 0;
-          const playWarmChord = () => {
-            if (!STATE.audioEnabled || audioCtx.state !== 'running') return;
-            const now = audioCtx.currentTime;
-            chords[chordIdx++ % chords.length].forEach((f, idx) => {
-              const osc = audioCtx.createOscillator(); osc.type = 'sine'; osc.frequency.value = f;
-              const harm = audioCtx.createOscillator(); harm.type = 'triangle'; harm.frequency.value = f * 2;
-              const noteGain = audioCtx.createGain(); const startAt = now + idx * 0.06;
-              noteGain.gain.setValueAtTime(0.0001, startAt);
-              noteGain.gain.linearRampToValueAtTime(0.032, startAt + 0.35);
-              noteGain.gain.exponentialRampToValueAtTime(0.0001, startAt + 4.4);
-              const harmGain = audioCtx.createGain(); harmGain.gain.value = 0.12;
-              osc.connect(noteGain); harm.connect(harmGain); harmGain.connect(noteGain); noteGain.connect(masterGain);
-              osc.start(startAt); harm.start(startAt); osc.stop(startAt + 4.6); harm.stop(startAt + 4.6);
-            });
-          };
-          playWarmChord();
-          setInterval(playWarmChord, 4800);
-
-          setInterval(() => {
-            if (!STATE.audioEnabled || audioCtx.state !== 'running') return;
-            const now = audioCtx.currentTime;
-            const osc = audioCtx.createOscillator(); osc.type = 'sine';
-            const baseF = Math.random() > 0.32 ? 1800 + Math.random() * 900 : 2950 + Math.random() * 350;
-            osc.frequency.setValueAtTime(baseF, now);
-            if (baseF < 2800) {
-              osc.frequency.exponentialRampToValueAtTime(baseF * 1.25, now + 0.09);
-              osc.frequency.exponentialRampToValueAtTime(baseF * 0.92, now + 0.18);
-            }
-            const g = audioCtx.createGain();
-            g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(0.013, now + 0.03);
-            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
-            osc.connect(g); g.connect(masterGain); osc.start(now); osc.stop(now + 0.24);
-          }, 3600);
-        }
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-        masterGain.gain.linearRampToValueAtTime(0.85, audioCtx.currentTime + 0.6);
-      }
-
-      function stopAudio() {
-        if (audioCtx && masterGain) {
-          masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-          masterGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 0.4);
-        }
-      }
-
-      function playChime(freqs = [1320, 2640, 3960], dur = 1.35) {
-        if (!audioCtx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          audioCtx = new AC();
-          masterGain = audioCtx.createGain();
-          masterGain.gain.value = 0.001;
-          masterGain.connect(audioCtx.destination);
-        }
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const now = audioCtx.currentTime;
-        freqs.forEach((freq, i) => {
-          const osc = audioCtx.createOscillator(); osc.type = 'sine'; osc.frequency.value = freq;
-          const g = audioCtx.createGain();
-          g.gain.setValueAtTime(0.07 / (i + 1), now);
-          g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-          osc.connect(g); g.connect(audioCtx.destination);
-          osc.start(now); osc.stop(now + dur + 0.05);
-        });
-      }
-
-      // =========================================================================
-      // 13. UI & GAMEPLAY CONTROLLERS
-      // =========================================================================
-      const heroOverlay = document.getElementById('hero-overlay');
-      const hudBar = document.getElementById('hud-bottom-bar');
-      const hintPill = document.getElementById('hint-pill');
-      const waiterDialogue = document.getElementById('waiter-dialogue');
-      const strangerDialogue = document.getElementById('stranger-dialogue');
-      const menuModal = document.getElementById('menu-modal');
-      const infoModal = document.getElementById('info-modal');
-
-      function showHint(text) {
-        hintPill.textContent = text;
-        hintPill.classList.add('visible');
-        clearTimeout(showHint._timer);
-        showHint._timer = setTimeout(() => hintPill.classList.remove('visible'), 4200);
-      }
-
-      function updateOrderBadge() {
-        const count = Object.values(STATE.order).reduce((a, b) => a + b, 0);
-        document.getElementById('order-badge').textContent = count;
-        const total = MENU_ITEMS.reduce((sum, item) => sum + (STATE.order[item.id] || 0) * item.price, 0);
-        document.getElementById('menu-total').textContent = `Order Total: ₹${total.toLocaleString('en-IN')}`;
-      }
-
-      function renderMenuGrid() {
-        const grid = document.getElementById('menu-grid');
-        grid.innerHTML = '';
-        MENU_ITEMS.forEach((item) => {
-          const qty = STATE.order[item.id] || 0;
-          const chosenCustom = STATE.itemCustoms[item.id] || item.customs[0];
-          const card = document.createElement('div');
-          card.className = 'menu-item-card';
-          card.innerHTML = `
-            <div>
-              <div class="menu-item-top">
-                <div><div class="menu-item-cat">${item.cat}</div><div class="menu-item-name">${item.name}</div></div>
-                <div class="menu-item-price">₹${item.price}</div>
-              </div>
-              <p class="menu-item-notes">${item.notes}</p>
-              <div class="menu-item-custom">
-                ${item.customs.map((c) => `<button class="custom-chip ${c === chosenCustom ? 'active' : ''}" data-custom="${item.id}:${c}">${c}</button>`).join('')}
-              </div>
+    });
+    $("quickDate").value = todayStr;
+    $("resDate").value = todayStr;
+
+    buildTimeOptions($("quickTime"), 8, 21);
+    buildTimeOptions($("resTime"), 8, 22);
+
+    // ---------- MENU TABS ----------
+    function renderMenu(category) {
+      const items = menuData[category];
+      $("menuGrid").innerHTML = items.map(item => `
+        <div class="menu-card">
+          <div class="menu-thumb">${item.mark}</div>
+          <div class="menu-body">
+            <div class="menu-top">
+              <h3>${item.name}</h3>
+              <span class="menu-price">${item.price}</span>
             </div>
-            <div class="menu-item-actions">
-              ${qty === 0
-                ? `<button class="add-order-btn" data-add="${item.id}">+ Add to Order</button>`
-                : `<div class="qty-pill"><button class="qty-btn" data-dec="${item.id}">−</button><span>${qty}</span><button class="qty-btn" data-inc="${item.id}">+</button></div>`
-              }
-            </div>
-          `;
-          grid.appendChild(card);
-        });
-        updateOrderBadge();
-      }
+            <p>${item.desc}</p>
+          </div>
+        </div>
+      `).join("");
+    }
 
-      document.getElementById('menu-grid').addEventListener('click', (e) => {
-        const customAttr = e.target.getAttribute('data-custom');
-        if (customAttr) {
-          const [id, opt] = customAttr.split(':');
-          STATE.itemCustoms[id] = opt;
-          renderMenuGrid();
-          return;
-        }
-        const addId = e.target.getAttribute('data-add') || e.target.getAttribute('data-inc');
-        const decId = e.target.getAttribute('data-dec');
-        if (addId) { STATE.order[addId] = (STATE.order[addId] || 0) + 1; renderMenuGrid(); }
-        else if (decId) {
-          if (STATE.order[decId] > 1) STATE.order[decId]--;
-          else delete STATE.order[decId];
-          renderMenuGrid();
-        }
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderMenu(btn.dataset.category);
       });
+    });
+    renderMenu("desserts");
 
-      function moveTablePropsToActiveTable() {
-        const targetTable = STATE.activeTableKey === 'veranda' ? verandaTable : courtyardTable;
-        targetTable.add(tableMenu3D);
-        targetTable.add(tableBell3D);
+    $("openMenuBtn").addEventListener("click", () => {
+      const group = (title, list) => `
+        <div class="modal-group">
+          <h4>${title}</h4>
+          ${list.map(i => `
+            <div class="modal-item">
+              <div><strong>${i.name}</strong><small>${i.desc}</small></div>
+              <b>${i.price}</b>
+            </div>`).join("")}
+        </div>`;
+      openModal(`
+        <span class="eyebrow">Bonjour Bandra</span>
+        <h2>Complete Culinary Menu</h2>
+        <p>Served fresh daily from 08:00 to 23:00 on Pali Hill Road, Bandra West.</p>
+        ${group("Signature Desserts", menuData.desserts)}
+        ${group("Artisan Café", menuData.cafe)}
+        ${group("Restaurant Specialties", menuData.dining)}
+      `);
+    });
+
+    // ---------- NAV ----------
+    window.addEventListener("scroll", () => {
+      $("navbar").classList.toggle("scrolled", window.scrollY > 50);
+    });
+    $("menuToggle").addEventListener("click", () => $("navLinks").classList.toggle("active"));
+    $("navLinks").querySelectorAll("a").forEach(a => {
+      a.addEventListener("click", () => $("navLinks").classList.remove("active"));
+    });
+
+    // ---------- HERO AVAILABILITY ----------
+    $("heroForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const date = $("quickDate").value;
+      const time = $("quickTime").value;
+      const guests = $("quickGuests").value;
+      const name = $("quickName").value.trim();
+      const phone = $("quickPhone").value.trim();
+      const err = $("heroError");
+
+      if (!date || !time || !guests || !name || !phone) {
+        err.textContent = "Please complete every field to check availability.";
+        return;
+      }
+      if (!/^\+?[0-9\s-]{8,15}$/.test(phone)) {
+        err.textContent = "Please enter a valid phone number.";
+        return;
+      }
+      err.textContent = "";
+
+      const guestCount = parseInt(guests, 10);
+      if (!isSlotAvailable(date, time, guestCount)) {
+        showToast("Slot Full", `Sorry ${name}, ${time} on ${date} is fully booked. Please choose another time.`);
+        return;
       }
 
-      function enterSeatedMode(tableKey = STATE.activeTableKey) {
-        STATE.activeTableKey = tableKey;
-        STATE.mode = 'SEATED';
-        moveTablePropsToActiveTable();
-        lookYaw = 0; lookPitch = -0.08;
-        const pose = tableKey === 'veranda' ? CAMERA_POSES.VERANDA_SEAT : CAMERA_POSES.COURTYARD_SEAT;
-        glideCameraTo(pose.pos.clone(), pose.target.clone(), 1.5);
-        heroOverlay.classList.add('hidden');
-        hudBar.classList.add('visible');
-        document.getElementById('hud-switch-table').textContent = tableKey === 'courtyard' ? '🪑 Veranda Table' : '🪑 Courtyard Table';
-        showHint('Drag to look around • Click any guest badge to chat • Click menu or brass bell');
+      $("resName").value = name;
+      $("resPhone").value = phone;
+      $("resDate").value = date;
+      $("resTime").value = time;
+      $("resGuests").value = guests;
+      showToast("Table Available!", `Bonjour ${name}, we have seating for ${guests} on ${date} at ${time}. Complete your confirmation below.`);
+      $("reserve").scrollIntoView({ behavior: "smooth" });
+    });
+
+    // ---------- FULL RESERVATION ----------
+    $("reservationForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = $("resName").value.trim();
+      const phone = $("resPhone").value.trim();
+      const date = $("resDate").value;
+      const time = $("resTime").value;
+      const guests = $("resGuests").value;
+
+      if (!name || !phone || !date || !time || !guests) {
+        showToast("Missing details", "Please complete all reservation fields.");
+        return;
       }
 
-      function enterExploreMode() {
-        STATE.mode = 'EXPLORE';
-        heroOverlay.classList.add('hidden');
-        hudBar.classList.add('visible');
-        waiterDialogue.classList.remove('visible');
-        strangerDialogue.classList.remove('visible');
-        orbitTarget.set(0, 1.5, 0.5); orbitTheta = 0.5; orbitPhi = 1.24; orbitRadius = 10.5;
-        glideCameraTo(CAMERA_POSES.EXPLORE_DEFAULT.pos.clone(), orbitTarget.clone(), 1.2);
-        showHint('Drag to orbit • Scroll to zoom • WASD to walk • Click guests to talk or tables to sit');
+      $("confirmBox").innerHTML = `
+        <strong>Booking Confirmed</strong>
+        Merci, ${name}. Your table at Bonjour Bandra for ${guests} on ${date} at ${time} is reserved.
+        <br /><small>Pali Hill Road, Bandra West · Free cancellation up to 4 hours before.</small>`;
+      $("confirmBox").classList.add("show");
+      showToast("Reservation Confirmed", `Merci, ${name}. We look forward to seeing you.`);
+      e.target.reset();
+      $("resDate").value = todayStr;
+    });
+
+    // ---------- CONTACT ----------
+    $("contactForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = $("contactName").value.trim();
+      const email = $("contactEmail").value.trim();
+      if (!name || !email) {
+        showToast("Missing details", "Please add your name and email.");
+        return;
       }
+      showToast("Message Sent", `Thank you for reaching out, ${name}. Our team will reply shortly.`);
+      e.target.reset();
+    });
 
-      function enterLandingMode() {
-        STATE.mode = 'LANDING';
-        heroOverlay.classList.remove('hidden');
-        hudBar.classList.remove('visible');
-        waiterDialogue.classList.remove('visible');
-        strangerDialogue.classList.remove('visible');
-        glideCameraTo(CAMERA_POSES.LANDING.pos.clone(), CAMERA_POSES.LANDING.target.clone(), 1.35);
-      }
+    // ---------- REVIEWS ----------
+    let reviewIndex = 0;
+    function showReview(i) {
+      $("reviewQuote").textContent = reviews[i].quote;
+      $("reviewAuthor").textContent = reviews[i].author;
+    }
+    showReview(0);
+    $("cycleReviewBtn").addEventListener("click", () => {
+      reviewIndex = (reviewIndex + 1) % reviews.length;
+      showReview(reviewIndex);
+    });
 
-      function openMenuBooklet() { renderMenuGrid(); menuModal.classList.add('open'); }
-      function closeMenuBooklet() { menuModal.classList.remove('open'); }
-
-      function openStrangerDialogue(idx = 0) {
-        STATE.activeStrangerIdx = idx % STRANGERS.length;
-        const s = STRANGERS[STATE.activeStrangerIdx];
-        waiterDialogue.classList.remove('visible');
-        document.getElementById('stranger-name-role').textContent = `${s.name} • ${s.role}`;
-        document.getElementById('stranger-speech').textContent = s.greet;
-        renderStrangerTopics(s);
-        strangerDialogue.classList.add('visible');
-
-        // Smoothly glance toward the guest you're talking to if seated
-        const guest = ambientGuests[STATE.activeStrangerIdx];
-        if (guest && STATE.mode === 'SEATED') {
-          const base = STATE.activeTableKey === 'veranda' ? CAMERA_POSES.VERANDA_SEAT : CAMERA_POSES.COURTYARD_SEAT;
-          const dx = guest.group.position.x - base.pos.x;
-          const dz = base.pos.z - guest.group.position.z;
-          lookYaw = Math.max(-1.25, Math.min(1.25, Math.atan2(dx, dz)));
-        }
-      }
-
-      function renderStrangerTopics(s) {
-        const actions = document.getElementById('stranger-actions');
-        actions.innerHTML = '';
-        s.topics.forEach((t) => {
-          const btn = document.createElement('button');
-          btn.className = 'hud-btn';
-          btn.textContent = t.label;
-          btn.addEventListener('click', () => {
-            document.getElementById('stranger-speech').textContent = t.reply;
-            if (t.recommendId) {
-              const item = MENU_ITEMS.find((m) => m.id === t.recommendId);
-              const recBtn = document.createElement('button');
-              recBtn.className = 'hud-btn gold';
-              recBtn.textContent = `+ Order ${item.name}`;
-              recBtn.addEventListener('click', () => {
-                STATE.order[item.id] = (STATE.order[item.id] || 0) + 1;
-                updateOrderBadge();
-                showHint(`Added ${item.name} to your order!`);
-                strangerDialogue.classList.remove('visible');
-              });
-              actions.innerHTML = '';
-              actions.appendChild(recBtn);
-            }
-          });
-          actions.appendChild(btn);
-        });
-        const nextBtn = document.createElement('button');
-        nextBtn.className = 'hud-btn';
-        nextBtn.textContent = 'Next Guest →';
-        nextBtn.addEventListener('click', () => openStrangerDialogue(STATE.activeStrangerIdx + 1));
-        actions.appendChild(nextBtn);
-      }
-
-      function callWaiter() {
-        if (STATE.mode === 'LANDING' || STATE.mode === 'EXPLORE') enterSeatedMode(STATE.activeTableKey);
-        playChime();
-        closeMenuBooklet();
-        strangerDialogue.classList.remove('visible');
-        if (STATE.waiterState === 'IDLE') {
-          STATE.waiterState = 'WALKING_TO_TABLE';
-          STATE.waiterProgress = 0;
-          waiterTray.visible = false;
-          showHint('Arjun is walking over from the veranda…');
-        } else if (STATE.waiterState === 'AT_TABLE') {
-          openWaiterDialogue();
-        }
-      }
-
-      function openWaiterDialogue() {
-        const listEl = document.getElementById('waiter-order-list');
-        const entries = Object.entries(STATE.order);
-        const speechEl = document.getElementById('waiter-speech');
-        const confirmBtn = document.getElementById('waiter-confirm-order');
-
-        if (entries.length === 0) {
-          speechEl.textContent = '"Bonjour! You haven’t selected anything yet. Shall I bring our signature Cardamom Croissant & Filter Coffee Davara?"';
-          listEl.innerHTML = '<div class="waiter-order-row"><span>Suggested Pairing</span><span>₹620</span></div>';
-          confirmBtn.textContent = 'Serve Signature Pairing';
+    // ---------- LEGAL MODALS ----------
+    document.querySelectorAll("[data-legal]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.legal === "privacy") {
+          openModal(`
+            <span class="eyebrow">Legal</span>
+            <h2>Privacy Policy</h2>
+            <p>Bonjour Bandra respects your privacy. Personal information collected through our reservation and contact forms, including your name, phone number, and email address, is used only to manage bookings and respond to guest inquiries.</p>
+          `);
         } else {
-          speechEl.textContent = '"Très bien! I have your customized selections noted. Shall I place this order with our kitchen?"';
-          listEl.innerHTML = entries.map(([id, qty]) => {
-            const item = MENU_ITEMS.find((m) => m.id === id);
-            const custom = STATE.itemCustoms[id] || item.customs[0];
-            return `<div class="waiter-order-row"><span>${qty}× ${item.name} (${custom})</span><span>₹${qty * item.price}</span></div>`;
-          }).join('');
-          confirmBtn.textContent = 'Confirm Order';
-        }
-        waiterDialogue.classList.add('visible');
-      }
-
-      function confirmWaiterOrder() {
-        if (Object.keys(STATE.order).length === 0) {
-          STATE.order['croissant'] = 1;
-          STATE.order['davara'] = 1;
-          updateOrderBadge();
-        }
-        waiterDialogue.classList.remove('visible');
-        STATE.waiterState = 'RETURNING';
-        STATE.waiterProgress = 0;
-        showHint('Arjun is preparing your fresh order…');
-      }
-
-      function serveOrderedItemsOnTable() {
-        const table = STATE.activeTableKey === 'veranda' ? verandaTable : courtyardTable;
-        let offset = 0;
-        Object.entries(STATE.order).forEach(([id]) => {
-          const item = MENU_ITEMS.find((m) => m.id === id);
-          if (!item) return;
-          if (item.type === 'coffee' || item.type === 'iced') {
-            const c = createDavaraCoffee();
-            c.position.set(-0.32 + offset * 0.12, 0.776, -0.05);
-            table.add(c);
-            addSteamEmitter(table, -0.32 + offset * 0.12, 0.86, -0.05);
-          } else {
-            const p = createCroissantOnPlate(item.type === 'mille');
-            p.position.set(0.22 - offset * 0.1, 0.776, -0.08);
-            table.add(p);
-          }
-          offset++;
-        });
-        STATE.servedPortions += Math.max(2, offset * 2);
-        document.getElementById('hud-enjoy-food').style.display = 'inline-flex';
-        STATE.order = {};
-        updateOrderBadge();
-        showHint('Your order has been served piping hot! Click "Sip & Enjoy" anytime.');
-      }
-
-      function updateWaiter(dt) {
-        const doorPos = WAITER_IDLE_POS;
-        const tableStop = STATE.activeTableKey === 'veranda'
-          ? new THREE.Vector3(-3.35, 0.36, -2.9)
-          : new THREE.Vector3(0.85, 0, 3.0);
-
-        if (STATE.waiterState === 'WALKING_TO_TABLE') {
-          STATE.waiterProgress = Math.min(1, STATE.waiterProgress + dt * 0.42);
-          waiter.group.position.lerpVectors(doorPos, tableStop, cubicBezierEase(STATE.waiterProgress));
-          waiter.group.lookAt(tableStop.x, waiter.group.position.y, tableStop.z);
-          const swing = Math.sin(STATE.waiterProgress * Math.PI * 12) * 0.45;
-          waiter.legL.rotation.x = swing; waiter.legR.rotation.x = -swing;
-          waiter.armL.rotation.x = -swing * 0.5; waiter.armR.rotation.x = swing * 0.5;
-          if (STATE.waiterProgress >= 1) {
-            STATE.waiterState = 'AT_TABLE';
-            waiter.legL.rotation.x = waiter.legR.rotation.x = waiter.armL.rotation.x = waiter.armR.rotation.x = 0;
-            const seatPos = STATE.activeTableKey === 'veranda' ? CAMERA_POSES.VERANDA_SEAT.pos : CAMERA_POSES.COURTYARD_SEAT.pos;
-            waiter.group.lookAt(seatPos.x, waiter.group.position.y, seatPos.z);
-            openWaiterDialogue();
-          }
-        } else if (STATE.waiterState === 'RETURNING') {
-          STATE.waiterProgress = Math.min(1, STATE.waiterProgress + dt * 0.48);
-          waiter.group.position.lerpVectors(tableStop, doorPos, cubicBezierEase(STATE.waiterProgress));
-          waiter.group.lookAt(doorPos.x, waiter.group.position.y, doorPos.z);
-          const swing = Math.sin(STATE.waiterProgress * Math.PI * 12) * 0.45;
-          waiter.legL.rotation.x = swing; waiter.legR.rotation.x = -swing;
-          if (STATE.waiterProgress >= 1) { STATE.waiterState = 'FETCHING'; STATE.waiterTimer = 1.6; }
-        } else if (STATE.waiterState === 'FETCHING') {
-          STATE.waiterTimer -= dt;
-          if (STATE.waiterTimer <= 0) { STATE.waiterState = 'SERVING'; STATE.waiterProgress = 0; waiterTray.visible = true; }
-        } else if (STATE.waiterState === 'SERVING') {
-          STATE.waiterProgress = Math.min(1, STATE.waiterProgress + dt * 0.42);
-          waiter.group.position.lerpVectors(doorPos, tableStop, cubicBezierEase(STATE.waiterProgress));
-          waiter.group.lookAt(tableStop.x, waiter.group.position.y, tableStop.z);
-          const swing = Math.sin(STATE.waiterProgress * Math.PI * 12) * 0.45;
-          waiter.legL.rotation.x = swing; waiter.legR.rotation.x = -swing;
-          if (STATE.waiterProgress >= 1) {
-            waiter.legL.rotation.x = waiter.legR.rotation.x = 0;
-            waiterTray.visible = false;
-            serveOrderedItemsOnTable();
-            STATE.waiterState = 'RETURNING_DONE';
-            STATE.waiterProgress = 0;
-          }
-        } else if (STATE.waiterState === 'RETURNING_DONE') {
-          STATE.waiterProgress = Math.min(1, STATE.waiterProgress + dt * 0.48);
-          waiter.group.position.lerpVectors(tableStop, doorPos, cubicBezierEase(STATE.waiterProgress));
-          waiter.group.lookAt(doorPos.x, waiter.group.position.y, doorPos.z);
-          const swing = Math.sin(STATE.waiterProgress * Math.PI * 12) * 0.45;
-          waiter.legL.rotation.x = swing; waiter.legR.rotation.x = -swing;
-          if (STATE.waiterProgress >= 1) {
-            waiter.legL.rotation.x = waiter.legR.rotation.x = 0;
-            waiter.group.rotation.y = 0;
-            STATE.waiterState = 'IDLE';
-          }
-        }
-      }
-
-      function openInfoModal(type) {
-        const eyebrow = document.getElementById('info-eyebrow');
-        const title = document.getElementById('info-title');
-        const body = document.getElementById('info-body');
-        const extra = document.getElementById('info-extra');
-        extra.innerHTML = '';
-
-        if (type === 'story') {
-          eyebrow.textContent = 'Pali Hill • Bandra West';
-          title.textContent = 'Our Story';
-          body.textContent = 'Born from a love letter between Marseille patisserie craft and Bombay’s coastal warmth, BONJOUR invites you to slow down beneath a century-old banyan tree. Every morning begins at 4:30 AM with cultured French butter, Malabar cardamom, and Chikmagalur peaberry roasts.';
-        } else if (type === 'heritage') {
-          eyebrow.textContent = 'Est. 1928 Bungalow';
-          title.textContent = 'Portuguese-Colonial Heritage';
-          body.textContent = 'Our Pali Hill bungalow preserves its original Mangalore clay roof tiles, hand-troweled ochre lime-plaster arches, deep teal louvered shutters, and geometric Bombay mosaic courtyard tiles—restored with gentle reverence for Bandra’s architectural soul.';
-        } else if (type === 'reserve') {
-          eyebrow.textContent = 'Table Reservations';
-          title.textContent = 'Reserve Your Sanctuary';
-          body.textContent = 'Choose your preferred corner—beneath the courtyard fairy lights or along the breezy colonial veranda.';
-          extra.innerHTML = `
-            <form id="reserve-form" class="form-grid">
-              <div class="form-field"><label for="res-name">Guest Name</label><input id="res-name" type="text" placeholder="Your name" required /></div>
-              <div class="form-field"><label for="res-guests">Party Size</label><select id="res-guests"><option value="2">2 Guests</option><option value="4">4 Guests</option><option value="6">6 Guests</option></select></div>
-              <div class="form-field"><label for="res-time">Preferred Seating</label><select id="res-time"><option>Golden Hour (4:30 PM)</option><option>Twilight (6:45 PM)</option><option>Morning Viennoiserie (9:00 AM)</option></select></div>
-              <div class="form-field"><label for="res-zone">Location</label><select id="res-zone"><option value="courtyard">Courtyard Mosaic</option><option value="veranda">Heritage Veranda</option></select></div>
-              <div class="form-field full" style="margin-top:4px;"><button type="submit" class="btn-primary-gold" style="width:100%;">Confirm Reservation</button></div>
-            </form>
-          `;
-          document.getElementById('reserve-form').addEventListener('submit', (ev) => {
-            ev.preventDefault();
-            const name = document.getElementById('res-name').value.trim() || 'Guest';
-            const zone = document.getElementById('res-zone').value;
-            extra.innerHTML = `<p style="color:#D4AF37; font-family:var(--serif); font-size:1.2rem;">Merci, ${name}. Your ${zone} table is reserved. We look forward to welcoming you.</p>`;
-          });
-        }
-        infoModal.classList.add('open');
-      }
-
-      // =========================================================================
-      // 14. EVENT LISTENERS
-      // =========================================================================
-      document.getElementById('nav-home').addEventListener('click', enterLandingMode);
-      document.getElementById('nav-cafe').addEventListener('click', () => enterSeatedMode('courtyard'));
-      document.getElementById('nav-menu').addEventListener('click', openMenuBooklet);
-      document.getElementById('nav-story').addEventListener('click', () => openInfoModal('story'));
-      document.getElementById('nav-heritage').addEventListener('click', () => openInfoModal('heritage'));
-      document.getElementById('btn-reserve').addEventListener('click', () => openInfoModal('reserve'));
-
-      document.getElementById('btn-enter-cafe').addEventListener('click', () => enterSeatedMode('courtyard'));
-      document.getElementById('btn-explore-3d').addEventListener('click', enterExploreMode);
-
-      document.getElementById('hud-open-menu').addEventListener('click', openMenuBooklet);
-      document.getElementById('hud-call-waiter').addEventListener('click', callWaiter);
-      document.getElementById('hud-talk-strangers').addEventListener('click', () => openStrangerDialogue(0));
-      document.getElementById('hud-enjoy-food').addEventListener('click', () => {
-        playChime([2200, 3100], 0.25);
-        STATE.servedPortions--;
-        if (STATE.servedPortions <= 0) {
-          document.getElementById('hud-enjoy-food').style.display = 'none';
-          showHint('Mmm, pure Bandra bliss! Ring the bell whenever you’d like more.');
-        } else {
-          showHint('Warm cardamom & rich filter coffee… deeply relaxing.');
+          openModal(`
+            <span class="eyebrow">Legal</span>
+            <h2>Terms of Service</h2>
+            <p>Table reservations are held for up to 15 minutes past the scheduled booking time. Guests may modify or cancel reservations free of charge up to 4 hours before arrival. For parties of 10 or more, please call +91 98204 71920 directly.</p>
+          `);
         }
       });
+    });
 
-      document.getElementById('hud-switch-table').addEventListener('click', () => {
-        enterSeatedMode(STATE.activeTableKey === 'courtyard' ? 'veranda' : 'courtyard');
-      });
-      document.getElementById('hud-stand-up').addEventListener('click', enterExploreMode);
-      document.getElementById('hud-back-overview').addEventListener('click', enterLandingMode);
-
-      document.getElementById('close-menu-btn').addEventListener('click', closeMenuBooklet);
-      document.getElementById('menu-fold-btn').addEventListener('click', closeMenuBooklet);
-      document.getElementById('menu-place-waiter').addEventListener('click', callWaiter);
-      document.getElementById('close-info-btn').addEventListener('click', () => infoModal.classList.remove('open'));
-      document.getElementById('stranger-close').addEventListener('click', () => strangerDialogue.classList.remove('visible'));
-
-      document.getElementById('waiter-close').addEventListener('click', () => waiterDialogue.classList.remove('visible'));
-      document.getElementById('waiter-browse-menu').addEventListener('click', () => { waiterDialogue.classList.remove('visible'); openMenuBooklet(); });
-      document.getElementById('waiter-confirm-order').addEventListener('click', confirmWaiterOrder);
-
-      document.getElementById('time-toggle').addEventListener('click', () => {
-        STATE.timeOfDay = STATE.timeOfDay === 'DAY' ? 'EVENING' : 'DAY';
-        STATE.targetTimeBlend = STATE.timeOfDay === 'EVENING' ? 1 : 0;
-        document.getElementById('opt-day').classList.toggle('active', STATE.timeOfDay === 'DAY');
-        document.getElementById('opt-eve').classList.toggle('active', STATE.timeOfDay === 'EVENING');
-      });
-
-      document.getElementById('audio-toggle').addEventListener('click', () => {
-        STATE.audioEnabled = !STATE.audioEnabled;
-        const btn = document.getElementById('audio-toggle');
-        const label = document.getElementById('audio-label');
-        btn.classList.toggle('playing', STATE.audioEnabled);
-        label.textContent = STATE.audioEnabled ? 'Bandra Breeze On' : 'Soundscape Off';
-        if (STATE.audioEnabled) initAndStartAudio();
-        else stopAudio();
-      });
-
-      const raycaster = new THREE.Raycaster();
-      let pointerDownPos = { x: 0, y: 0 };
-
-      renderer.domElement.addEventListener('pointerdown', (e) => {
-        isDragging = true;
-        prevPointer = { x: e.clientX, y: e.clientY };
-        pointerDownPos = { x: e.clientX, y: e.clientY };
-        container.classList.add('grabbing');
-      });
-
-      window.addEventListener('pointermove', (e) => {
-        mouseNdc.x = (e.clientX / window.innerWidth) * 2 - 1;
-        mouseNdc.y = -(e.clientY / window.innerHeight) * 2 + 1;
-        if (!isDragging || camAnim.active) return;
-        const dx = e.clientX - prevPointer.x;
-        const dy = e.clientY - prevPointer.y;
-        prevPointer = { x: e.clientX, y: e.clientY };
-        if (STATE.mode === 'SEATED') {
-          lookYaw = Math.max(-1.25, Math.min(1.25, lookYaw - dx * 0.0045));
-          lookPitch = Math.max(-0.55, Math.min(0.45, lookPitch - dy * 0.004));
-        } else if (STATE.mode === 'EXPLORE') {
-          orbitTheta -= dx * 0.0055;
-          orbitPhi = Math.max(0.35, Math.min(1.42, orbitPhi - dy * 0.005));
-        }
-      });
-
-      window.addEventListener('pointerup', (e) => {
-        if (!isDragging) return;
-        isDragging = false;
-        container.classList.remove('grabbing');
-        if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) < 6) {
-          raycaster.setFromCamera(new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1), camera);
-          const hits = raycaster.intersectObjects(scene.children, true);
-          for (const hit of hits) {
-            let obj = hit.object;
-            while (obj) {
-              if (obj.userData && obj.userData.strangerIdx >= 0) { openStrangerDialogue(obj.userData.strangerIdx); return; }
-              if (obj.userData && obj.userData.interactiveAction === 'OPEN_MENU') { openMenuBooklet(); return; }
-              if (obj.userData && obj.userData.interactiveAction === 'CALL_WAITER') { callWaiter(); return; }
-              if (obj.userData && obj.userData.tableKey) { enterSeatedMode(obj.userData.tableKey); return; }
-              obj = obj.parent;
-            }
-          }
-        }
-      });
-
-      renderer.domElement.addEventListener('wheel', (e) => {
-        if (STATE.mode === 'EXPLORE') orbitRadius = Math.max(3.5, Math.min(20, orbitRadius + e.deltaY * 0.01));
-      }, { passive: true });
-
-      window.addEventListener('keydown', (e) => { keysPressed[e.key.toLowerCase()] = true; });
-      window.addEventListener('keyup', (e) => { keysPressed[e.key.toLowerCase()] = false; });
-
-      window.addEventListener('resize', () => {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-      });
-
-      // =========================================================================
-      // 15. ANIMATION LOOP
-      // =========================================================================
-      const clock = new THREE.Clock();
-      const dayFogColor = new THREE.Color(0xF3DFC4);
-      const eveFogColor = new THREE.Color(0x222640);
-      const daySunColor = new THREE.Color(0xFFE0B2);
-      const eveSunColor = new THREE.Color(0x8FA6D6);
-
-      function updateAtmosphere(dt, elapsed) {
-        STATE.timeBlend += (STATE.targetTimeBlend - STATE.timeBlend) * Math.min(1, dt * 2.2);
-        const b = STATE.timeBlend;
-        skyUniforms.uTimeBlend.value = b;
-        skyUniforms.uTime.value = elapsed;
-        waterUniforms.uTime.value = elapsed;
-
-        scene.fog.color.copy(dayFogColor).lerp(eveFogColor, b);
-        sunLight.color.copy(daySunColor).lerp(eveSunColor, b);
-        sunLight.intensity = 2.15 - b * 1.35;
-        hemiLight.intensity = 1.15 - b * 0.55;
-        ambientLight.intensity = 0.55 - b * 0.18;
-        sunbeams.forEach((beam) => { beam.material.opacity = (1 - b) * 0.042; });
-
-        fairyBulbMat.emissiveIntensity = 0.25 + b * 2.2;
-        fairyAmbientLight.intensity = b * 2.2;
-        verandaLight.intensity = 0.6 + b * 1.4;
-        interiorLight1.intensity = 1.8 + b * 1.4;
-        interiorLight2.intensity = 1.8 + b * 1.4;
-        pendantMaterials.forEach((m) => { m.emissiveIntensity = 0.9 + b * 1.8; });
-        sconceMaterials.forEach((m) => { m.emissiveIntensity = 0.4 + b * 1.8; });
-        candleLights.forEach((cl) => { cl.intensity = b * (1.2 + Math.sin(elapsed * 7.5) * 0.15); });
-        moteMat.opacity = (1 - b * 0.65) * 0.55;
-      }
-
-      function animate() {
-        requestAnimationFrame(animate);
-        const dt = Math.min(clock.getDelta(), 0.05);
-        const elapsed = clock.getElapsedTime();
-
-        updateAtmosphere(dt, elapsed);
-        updateWaiter(dt);
-
-        swayTargets.forEach((obj, i) => { obj.rotation.z = Math.sin(elapsed * 1.1 + i * 0.8) * 0.025; });
-
-        const mArr = moteGeo.attributes.position.array;
-        for (let i = 0; i < moteCount; i++) mArr[i * 3 + 1] += Math.sin(elapsed * 0.7 + i) * 0.0018;
-        moteGeo.attributes.position.needsUpdate = true;
-
-        steamSystems.forEach((sys) => {
-          const arr = sys.pts.geometry.attributes.position.array;
-          for (let i = 0; i < sys.seeds.length; i++) {
-            arr[i * 3 + 1] += dt * 0.14;
-            arr[i * 3] = sys.origin.x + Math.sin(elapsed * 2.2 + sys.seeds[i]) * 0.024;
-            if (arr[i * 3 + 1] > sys.origin.y + 0.42) arr[i * 3 + 1] = sys.origin.y;
-          }
-          sys.pts.geometry.attributes.position.needsUpdate = true;
-        });
-
-        ambientGuests.forEach((g) => {
-          g.head.rotation.y = Math.sin(elapsed * 0.55 + g.phase) * 0.2;
-          g.head.rotation.x = Math.sin(elapsed * 0.9 + g.phase) * 0.06;
-          g.armR.rotation.x = -0.8 + Math.sin(elapsed * 0.7 + g.phase) * 0.18;
-        });
-
-        if (camAnim.active) {
-          camAnim.t += dt / camAnim.duration;
-          const p = Math.min(1, camAnim.t);
-          const ease = cubicBezierEase(p);
-          camera.position.copy(camAnim.curve.getPoint(ease));
-          camAnim.currentTarget.lerpVectors(camAnim.startTarget, camAnim.endTarget, ease);
-          camera.lookAt(camAnim.currentTarget);
-          if (p >= 1) camAnim.active = false;
-        } else if (STATE.mode === 'LANDING') {
-          const basePos = CAMERA_POSES.LANDING.pos;
-          camera.position.x += (basePos.x + mouseNdc.x * 0.65 - camera.position.x) * 0.05;
-          camera.position.y += (basePos.y + mouseNdc.y * 0.35 - camera.position.y) * 0.05;
-          camera.lookAt(CAMERA_POSES.LANDING.target);
-        } else if (STATE.mode === 'SEATED') {
-          const base = STATE.activeTableKey === 'veranda' ? CAMERA_POSES.VERANDA_SEAT : CAMERA_POSES.COURTYARD_SEAT;
-          const lookDist = 4.0;
-          const tx = base.pos.x + Math.sin(lookYaw) * lookDist;
-          const ty = base.pos.y + Math.sin(lookPitch) * lookDist;
-          const tz = base.pos.z - Math.cos(lookYaw) * lookDist;
-          camAnim.currentTarget.lerp(new THREE.Vector3(tx, ty, tz), 0.12);
-          camera.lookAt(camAnim.currentTarget);
-        } else if (STATE.mode === 'EXPLORE') {
-          const walkSpeed = dt * 4.5;
-          const fwd = new THREE.Vector3(-Math.sin(orbitTheta), 0, -Math.cos(orbitTheta));
-          const right = new THREE.Vector3(Math.cos(orbitTheta), 0, -Math.sin(orbitTheta));
-          if (keysPressed['w'] || keysPressed['arrowup']) orbitTarget.addScaledVector(fwd, walkSpeed);
-          if (keysPressed['s'] || keysPressed['arrowdown']) orbitTarget.addScaledVector(fwd, -walkSpeed);
-          if (keysPressed['a'] || keysPressed['arrowleft']) orbitTarget.addScaledVector(right, -walkSpeed);
-          if (keysPressed['d'] || keysPressed['arrowright']) orbitTarget.addScaledVector(right, walkSpeed);
-          orbitTarget.x = Math.max(-9, Math.min(9, orbitTarget.x));
-          orbitTarget.z = Math.max(-4, Math.min(10, orbitTarget.z));
-          const ox = orbitTarget.x + orbitRadius * Math.sin(orbitPhi) * Math.sin(orbitTheta);
-          const oy = Math.max(0.7, orbitTarget.y + orbitRadius * Math.cos(orbitPhi));
-          const oz = orbitTarget.z + orbitRadius * Math.sin(orbitPhi) * Math.cos(orbitTheta);
-          camera.position.lerp(new THREE.Vector3(ox, oy, oz), 0.14);
-          camera.lookAt(orbitTarget);
-        }
-
-        updateHotspots();
-        updateCharBadges();
-        renderer.render(scene, camera);
-      }
-
-      window.addEventListener('load', () => {
-        renderMenuGrid();
-        setTimeout(() => document.getElementById('loading-screen').classList.add('hidden'), 450);
-        animate();
-      });
-    })();
+    $("modalClose").addEventListener("click", closeModal);
+    $("modal").addEventListener("click", (e) => { if (e.target.id === "modal") closeModal(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
   </script>
 </body>
 </html>
